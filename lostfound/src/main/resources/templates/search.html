@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Page - Customer App</title>
+    <style>
+        /* Previous Design Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header Styles */
+        .header {
+            background: linear-gradient(135deg, #4a6fa5, #2c3e50);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo-icon {
+            background-color: #fff;
+            color: #4a6fa5;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-weight: bold;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #fff;
+            color: #4a6fa5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* Search Section */
+        .search-section {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            padding: 30px;
+            margin-top: 30px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f2f5;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e1e5eb;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #4a6fa5;
+            box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.2);
+        }
+
+        .search-button {
+            background: linear-gradient(135deg, #4a6fa5, #3a5980);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-button:hover {
+            background: linear-gradient(135deg, #3a5980, #2c3e50);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(58, 89, 128, 0.2);
+        }
+
+        /* Filters */
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            min-width: 200px;
+        }
+
+        .filter-label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .filter-select {
+            padding: 12px 15px;
+            border: 2px solid #e1e5eb;
+            border-radius: 8px;
+            font-size: 15px;
+            background-color: white;
+            cursor: pointer;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: #4a6fa5;
+        }
+
+        /* Results Section */
+        .results-section {
+            margin-top: 40px;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .results-count {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .result-card {
+            background-color: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .result-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .result-header {
+            background: linear-gradient(90deg, #4a6fa5, #5a8bc5);
+            color: white;
+            padding: 20px;
+        }
+
+        .result-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .result-subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .result-content {
+            padding: 20px;
+        }
+
+        .result-field {
+            margin-bottom: 12px;
+            display: flex;
+        }
+
+        .field-label {
+            font-weight: 600;
+            min-width: 120px;
+            color: #555;
+        }
+
+        .field-value {
+            color: #333;
+        }
+
+        .result-actions {
+            padding: 15px 20px;
+            background-color: #f9fafc;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .view-btn {
+            background-color: #e8f0fe;
+            color: #4a6fa5;
+        }
+
+        .view-btn:hover {
+            background-color: #dbe6fb;
+        }
+
+        .edit-btn {
+            background-color: #e6f7ee;
+            color: #2e7d32;
+        }
+
+        .edit-btn:hover {
+            background-color: #d4f1e2;
+        }
+
+        /* No Results */
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .no-results-icon {
+            font-size: 60px;
+            color: #d1d9e6;
+            margin-bottom: 20px;
+        }
+
+        .no-results-text {
+            color: #777;
+            font-size: 18px;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 50px;
+            padding: 25px 0;
+            border-top: 1px solid #e1e5eb;
+            text-align: center;
+            color: #777;
+            font-size: 14px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .search-form {
+                flex-direction: column;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filters {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- Header -->
+<header class="header">
+    <div class="container header-content">
+        <div class="logo">
+            <div class="logo-icon">C</div>
+            <span>Customer App</span>
+        </div>
+        <div class="user-info">
+            <div>Welcome, Admin</div>
+            <div class="user-avatar">A</div>
+        </div>
+    </div>
+</header>
+
+<!-- Main Content -->
+<main class="container">
+    <!-- Search Section -->
+    <section class="search-section">
+        <h2 class="section-title">Search Customers</h2>
+
+        <!-- Search Form -->
+        <form id="searchForm" class="search-form">
+            <input
+                    type="text"
+                    id="keyword"
+                    class="search-input"
+                    placeholder="Enter customer name, email, phone number, or ID..."
+                    required
+            >
+            <button type="submit" class="search-button">
+                <span>🔍</span> Search
+            </button>
+        </form>
+
+        <!-- Filters -->
+        <div class="filters">
+            <div class="filter-group">
+                <label class="filter-label" for="statusFilter">Status</label>
+                <select id="statusFilter" class="filter-select">
+                    <option value="all">All Statuses</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                    <option value="pending">Pending</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label" for="typeFilter">Customer Type</label>
+                <select id="typeFilter" class="filter-select">
+                    <option value="all">All Types</option>
+                    <option value="individual">Individual</option>
+                    <option value="business">Business</option>
+                    <option value="premium">Premium</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label" for="dateFilter">Date Added</label>
+                <select id="dateFilter" class="filter-select">
+                    <option value="all">Any Time</option>
+                    <option value="today">Today</option>
+                    <option value="week">This Week</option>
+                    <option value="month">This Month</option>
+                </select>
+            </div>
+        </div>
+    </section>
+
+    <!-- Results Section -->
+    <section class="results-section">
+        <div class="results-header">
+            <h2 class="section-title">Search Results</h2>
+            <div class="results-count" id="resultsCount">0 customers found</div>
+        </div>
+
+        <!-- Results Grid -->
+        <div class="results-grid" id="resultsGrid">
+            <!-- Results will be dynamically inserted here -->
+        </div>
+
+        <!-- No Results Message (Initially Hidden) -->
+        <div class="no-results" id="noResults" style="display: none;">
+            <div class="no-results-icon">🔍</div>
+            <h3 class="no-results-text">No customers found matching your search</h3>
+            <p>Try using different keywords or filters</p>
+        </div>
+    </section>
+</main>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="container">
+        <p>© 2025 Customer App. All rights reserved. | Admin Panel v2.1</p>
+    </div>
+</footer>
+
+<script>
+    // Sample customer data
+    const sampleCustomers = [
+        {
+            id: "CUST001",
+            name: "John Smith",
+            email: "john.smith@example.com",
+            phone: "+1 (555) 123-4567",
+            type: "Individual",
+            status: "Active",
+            dateAdded: "2025-12-15",
+            address: "123 Main St, New York, NY 10001",
+            notes: "Premium customer with frequent purchases"
+        },
+        {
+            id: "CUST002",
+            name: "Sarah Johnson",
+            email: "sarah.j@business.com",
+            phone: "+1 (555) 987-6543",
+            type: "Business",
+            status: "Active",
+            dateAdded: "2025-12-10",
+            address: "456 Business Ave, Chicago, IL 60601",
+            notes: "Corporate account with monthly billing"
+        },
+        {
+            id: "CUST003",
+            name: "Robert Williams",
+            email: "robert.w@example.com",
+            phone: "+1 (555) 456-7890",
+            type: "Premium",
+            status: "Pending",
+            dateAdded: "2025-12-05",
+            address: "789 Park Rd, Los Angeles, CA 90001",
+            notes: "Waiting for verification documents"
+        },
+        {
+            id: "CUST004",
+            name: "Emma Davis",
+            email: "emma.davis@example.com",
+            phone: "+1 (555) 234-5678",
+            type: "Individual",
+            status: "Inactive",
+            dateAdded: "2025-11-28",
+            address: "321 Oak St, Miami, FL 33101",
+            notes: "Last purchase was 6 months ago"
+        },
+        {
+            id: "CUST005",
+            name: "Tech Solutions Inc",
+            email: "contact@techsolutions.com",
+            phone: "+1 (555) 876-5432",
+            type: "Business",
+            status: "Active",
+            dateAdded: "2025-11-20",
+            address: "555 Tech Park, San Francisco, CA 94101",
+            notes: "Enterprise client with annual contract"
+        },
+        {
+            id: "CUST006",
+            name: "Michael Brown",
+            email: "michael.b@example.com",
+            phone: "+1 (555) 345-6789",
+            type: "Premium",
+            status: "Active",
+            dateAdded: "2025-11-15",
+            address: "999 River Rd, Seattle, WA 98101",
+            notes: "VIP customer with priority support"
+        }
+    ];
+
+    // DOM Elements
+    const searchForm = document.getElementById('searchForm');
+    const keywordInput = document.getElementById('keyword');
+    const statusFilter = document.getElementById('statusFilter');
+    const typeFilter = document.getElementById('typeFilter');
+    const dateFilter = document.getElementById('dateFilter');
+    const resultsGrid = document.getElementById('resultsGrid');
+    const resultsCount = document.getElementById('resultsCount');
+    const noResults = document.getElementById('noResults');
+
+    // Initialize with all customers
+    let filteredCustomers = [...sampleCustomers];
+
+    // Function to render customer cards
+    function renderCustomers(customers) {
+        resultsGrid.innerHTML = '';
+
+        if (customers.length === 0) {
+            noResults.style.display = 'block';
+            resultsCount.textContent = '0 customers found';
+            return;
+        }
+
+        noResults.style.display = 'none';
+        resultsCount.textContent = `${customers.length} customer${customers.length !== 1 ? 's' : ''} found`;
+
+        customers.forEach(customer => {
+            const card = document.createElement('div');
+            card.className = 'result-card';
+
+            // Determine status color
+            let statusColor = '#4CAF50'; // Active - green
+            if (customer.status === 'Inactive') statusColor = '#F44336'; // Inactive - red
+            if (customer.status === 'Pending') statusColor = '#FF9800'; // Pending - orange
+
+            card.innerHTML = `
+                <div class="result-header">
+                    <h3 class="result-title">${customer.name}</h3>
+                    <div class="result-subtitle">ID: ${customer.id}</div>
+                </div>
+                <div class="result-content">
+                    <div class="result-field">
+                        <span class="field-label">Email:</span>
+                        <span class="field-value">${customer.email}</span>
+                    </div>
+                    <div class="result-field">
+                        <span class="field-label">Phone:</span>
+                        <span class="field-value">${customer.phone}</span>
+                    </div>
+                    <div class="result-field">
+                        <span class="field-label">Type:</span>
+                        <span class="field-value">${customer.type}</span>
+                    </div>
+                    <div class="result-field">
+                        <span class="field-label">Status:</span>
+                        <span class="field-value" style="color: ${statusColor}; font-weight: 600;">${customer.status}</span>
+                    </div>
+                    <div class="result-field">
+                        <span class="field-label">Date Added:</span>
+                        <span class="field-value">${formatDate(customer.dateAdded)}</span>
+                    </div>
+                    <div class="result-field">
+                        <span class="field-label">Address:</span>
+                        <span class="field-value">${customer.address}</span>
+                    </div>
+                    <div class="result-field">
+                        <span class="field-label">Notes:</span>
+                        <span class="field-value">${customer.notes}</span>
+                    </div>
+                </div>
+                <div class="result-actions">
+                    <button class="action-btn view-btn" onclick="viewCustomer('${customer.id}')">View Details</button>
+                    <button class="action-btn edit-btn" onclick="editCustomer('${customer.id}')">Edit</button>
+                </div>
+            `;
+
+            resultsGrid.appendChild(card);
+        });
+    }
+
+    // Format date for display
+    function formatDate(dateString) {
+        const options = { year: 'numeric', month: 'long', day: 'numeric' };
+        return new Date(dateString).toLocaleDateString('en-US', options);
+    }
+
+    // Filter customers based on search and filters
+    function filterCustomers() {
+        const keyword = keywordInput.value.toLowerCase();
+        const status = statusFilter.value;
+        const type = typeFilter.value;
+        const dateRange = dateFilter.value;
+
+        filteredCustomers = sampleCustomers.filter(customer => {
+            // Keyword search
+            const matchesKeyword = keyword === '' ||
+                customer.name.toLowerCase().includes(keyword) ||
+                customer.email.toLowerCase().includes(keyword) ||
+                customer.phone.toLowerCase().includes(keyword) ||
+                customer.id.toLowerCase().includes(keyword) ||
+                customer.address.toLowerCase().includes(keyword);
+
+            // Status filter
+            const matchesStatus = status === 'all' || customer.status.toLowerCase() === status;
+
+            // Type filter
+            const matchesType = type === 'all' || customer.type.toLowerCase() === type;
+
+            // Date filter
+            let matchesDate = true;
+            if (dateRange !== 'all') {
+                const customerDate = new Date(customer.dateAdded);
+                const today = new Date();
+
+                if (dateRange === 'today') {
+                    matchesDate = customerDate.toDateString() === today.toDateString();
+                } else if (dateRange === 'week') {
+                    const oneWeekAgo = new Date(today);
+                    oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+                    matchesDate = customerDate >= oneWeekAgo;
+                } else if (dateRange === 'month') {
+                    const oneMonthAgo = new Date(today);
+                    oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1);
+                    matchesDate = customerDate >= oneMonthAgo;
+                }
+            }
+
+            return matchesKeyword && matchesStatus && matchesType && matchesDate;
+        });
+
+        renderCustomers(filteredCustomers);
+    }
+
+    // Handle search form submission
+    searchForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        filterCustomers();
+    });
+
+    // Handle filter changes
+    statusFilter.addEventListener('change', filterCustomers);
+    typeFilter.addEventListener('change', filterCustomers);
+    dateFilter.addEventListener('change', filterCustomers);
+
+    // Simulate backend API call (for demonstration)
+    function simulateSearch(keyword) {
+        // In a real app, this would be an API call
+        console.log(`Searching for: ${keyword}`);
+
+        // Return a promise to simulate async API call
+        return new Promise(resolve => {
+            setTimeout(() => {
+                resolve(sampleCustomers.filter(customer =>
+                    customer.name.toLowerCase().includes(keyword.toLowerCase()) ||
+                    customer.email.toLowerCase().includes(keyword.toLowerCase()) ||
+                    customer.id.toLowerCase().includes(keyword.toLowerCase())
+                ));
+            }, 300);
+        });
+    }
+
+    // View customer details (simulated)
+    function viewCustomer(customerId) {
+        alert(`Viewing customer details for ID: ${customerId}\n\nThis would open a detailed view page in a real application.`);
+        // In a real app: window.location.href = `/customer/${customerId}`;
+    }
+
+    // Edit customer (simulated)
+    function editCustomer(customerId) {
+        alert(`Editing customer with ID: ${customerId}\n\nThis would open an edit form in a real application.`);
+        // In a real app: window.location.href = `/customer/${customerId}/edit`;
+    }
+
+    // Initialize with all customers
+    renderCustomers(filteredCustomers);
+
+    // Demo: Simulate a search if URL has a keyword parameter
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlKeyword = urlParams.get('keyword');
+    if (urlKeyword) {
+        keywordInput.value = urlKeyword;
+        filterCustomers();
+    }
+</script>
+</body>
+</html>

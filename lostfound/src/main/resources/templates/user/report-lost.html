@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Lost Item - UEP Lost & Found</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --navy-dark: #0a192f;
+            --navy-medium: #112240;
+            --navy-light: #233554;
+            --teal-primary: #64ffda;
+            --teal-light: #88ffdb;
+            --blue-light: #57cbff;
+            --white: #e6f1ff;
+            --gray-light: #a8b2d1;
+            --gray-dark: #495670;
+            --success-green: #20c997;
+            --warning-orange: #ffa94d;
+            --mustard-yellow: #FFC107;
+            --mustard-light: #FFD54F;
+            --mustard-dark: #FF8F00;
+            --error-red: #ff6b6b;
+            --info-blue: #57cbff;
+            --orange-primary: #ffa94d;
+            --orange-light: #ffc078;
+            --orange-dark: #ff922b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-medium) 100%);
+            color: var(--white);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(10, 25, 47, 0.5);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, var(--teal-primary) 0%, var(--blue-light) 100%);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, var(--teal-light) 0%, var(--blue-light) 100%);
+        }
+
+        .navbar-custom {
+            background: rgba(10, 25, 47, 0.95) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(100, 255, 218, 0.1);
+            padding: 0.8rem 0;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1050;
+        }
+
+        .sidebar {
+            background: rgba(17, 34, 64, 0.9);
+            border-right: 1px solid rgba(100, 255, 218, 0.1);
+            min-height: calc(100vh - 70px);
+            position: fixed;
+            width: 250px;
+            left: 0;
+            top: 70px;
+            z-index: 100;
+            transition: all 0.3s ease;
+            overflow-y: auto;
+            height: calc(100vh - 70px);
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 2rem;
+            padding-top: calc(70px + 2rem);
+            transition: all 0.3s ease;
+            min-height: 100vh;
+        }
+
+        @media (max-width: 992px) {
+            .sidebar {
+                left: -250px;
+            }
+            .main-content {
+                margin-left: 0;
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+            .sidebar.active {
+                left: 0;
+            }
+        }
+
+        .sidebar-item {
+            padding: 1rem 1.5rem;
+            color: var(--gray-light);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            border-left: 3px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .sidebar-item:hover, .sidebar-item.active {
+            background: rgba(100, 255, 218, 0.1);
+            color: var(--teal-primary);
+            border-left-color: var(--teal-primary);
+        }
+
+        .sidebar-item i {
+            width: 24px;
+            margin-right: 12px;
+            font-size: 1.1rem;
+        }
+
+        .card-custom {
+            background: rgba(17, 34, 64, 0.9);
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .card-custom:hover {
+            transform: translateY(-5px);
+            border-color: var(--teal-primary);
+            box-shadow: 0 12px 40px rgba(100, 255, 218, 0.15);
+        }
+
+        .btn-gradient {
+            background: linear-gradient(135deg, var(--teal-primary) 0%, var(--success-green) 100%);
+            border: none;
+            color: var(--navy-dark);
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(100, 255, 218, 0.3);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+
+        .btn-gradient:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(100, 255, 218, 0.4);
+            color: var(--navy-dark);
+        }
+
+        .btn-outline-teal {
+            border: 2px solid var(--teal-primary);
+            color: var(--teal-primary);
+            background: transparent;
+            border-radius: 50px;
+            padding: 0.75rem 1.5rem;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+
+        .btn-outline-teal:hover {
+            background: var(--teal-primary);
+            color: var(--navy-dark);
+            transform: translateY(-3px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--teal-primary) 0%, var(--success-green) 100%);
+            border: none;
+            color: var(--navy-dark);
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(100, 255, 218, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(100, 255, 218, 0.4);
+            color: var(--navy-dark);
+        }
+
+        .form-control-custom, .form-select-custom {
+            background: rgba(35, 53, 84, 0.7);
+            border: 1px solid var(--gray-dark);
+            color: var(--white);
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control-custom:focus, .form-select-custom:focus {
+            background: rgba(35, 53, 84, 0.9);
+            border-color: var(--teal-primary);
+            color: var(--white);
+            box-shadow: 0 0 0 0.25rem rgba(100, 255, 218, 0.25);
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--teal-primary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .form-label::after {
+            content: " *";
+            color: var(--error-red);
+            margin-left: 4px;
+            font-weight: bold;
+        }
+
+        .form-label.optional::after {
+            content: " (Optional)";
+            color: var(--gray-light);
+            font-weight: normal;
+        }
+
+        .form-text {
+            color: var(--gray-light);
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, rgba(100, 255, 218, 0.1) 0%, rgba(32, 201, 151, 0.1) 100%);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid rgba(100, 255, 218, 0.2);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(135deg, var(--teal-primary) 0%, var(--success-green) 100%);
+            opacity: 0.1;
+            border-radius: 50%;
+            transform: translate(50px, -50px);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: transparent;
+            border: none;
+            color: var(--teal-primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        @media (max-width: 992px) {
+            .mobile-menu-btn {
+                display: block;
+            }
+            .main-content {
+                padding: 1rem;
+                padding-top: calc(70px + 1rem);
+            }
+        }
+
+        .user-dropdown {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .user-dropdown:hover {
+            background: rgba(100, 255, 218, 0.1);
+            border-radius: 10px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--teal-primary) 0%, var(--blue-light) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--navy-dark);
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .dropdown-menu-custom {
+            background: var(--navy-medium);
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .dropdown-item-custom {
+            color: var(--white);
+            padding: 0.75rem 1.25rem;
+            border-radius: 8px;
+            margin: 0.25rem 0.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .dropdown-item-custom:hover {
+            background: rgba(100, 255, 218, 0.1);
+            color: var(--teal-primary);
+            transform: translateX(5px);
+        }
+
+        .form-check-input {
+            background-color: rgba(35, 53, 84, 0.7);
+            border: 1px solid var(--gray-dark);
+            width: 1.2em;
+            height: 1.2em;
+        }
+
+        .form-check-input:checked {
+            background-color: var(--teal-primary);
+            border-color: var(--teal-primary);
+        }
+
+        .form-check-label {
+            color: var(--gray-light);
+            margin-left: 0.5rem;
+        }
+
+        .file-input-container {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input-container input[type="file"] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-input-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            border: 2px dashed var(--gray-dark);
+            border-radius: 10px;
+            background: rgba(35, 53, 84, 0.3);
+            color: var(--gray-light);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .file-input-label:hover {
+            border-color: var(--teal-primary);
+            background: rgba(100, 255, 218, 0.05);
+        }
+
+        .file-input-label i {
+            font-size: 1.5rem;
+            margin-right: 10px;
+        }
+
+        /* ORANGE/THEMED TIPS CARD */
+        .tips-card {
+            border-top: 4px solid var(--teal-primary);
+            background: linear-gradient(135deg, rgba(255, 169, 77, 0.1) 0%, rgba(255, 194, 120, 0.1) 100%);
+            border: 1px solid rgba(255, 169, 77, 0.2);
+        }
+
+        .tips-card:hover {
+            border-color: var(--orange-primary);
+            box-shadow: 0 12px 40px rgba(255, 169, 77, 0.15);
+        }
+
+        .tips-card .card-header {
+            background: linear-gradient(90deg, var(--orange-primary) 0%, var(--orange-light) 100%);
+            color: var(--navy-dark);
+            font-weight: 600;
+            border-bottom: 1px solid rgba(255, 169, 77, 0.2);
+        }
+
+        .tips-card ul {
+            padding-left: 20px;
+            margin-bottom: 0;
+        }
+
+        .tips-card li {
+            margin-bottom: 10px;
+            padding-left: 10px;
+            color: var(--white);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            padding: 8px 12px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .tips-card li:hover {
+            background: rgba(255, 169, 77, 0.15);
+            transform: translateX(5px);
+            color: var(--orange-light);
+        }
+
+        .tips-card li:last-child {
+            margin-bottom: 0;
+        }
+
+        .tips-card li:before {
+            content: "💡";
+            font-size: 1.1em;
+            margin-right: 10px;
+            display: inline-block;
+            width: 1.2em;
+        }
+
+        .tips-progress {
+            margin-top: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            height: 6px;
+            overflow: hidden;
+        }
+
+        .tips-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--orange-primary) 0%, var(--orange-light) 100%);
+            border-radius: 10px;
+            width: 0%;
+            transition: width 1.5s ease-in-out;
+        }
+
+        .tips-counter {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            color: var(--orange-light);
+            font-size: 0.85rem;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        footer {
+            background: rgba(10, 25, 47, 0.9);
+            border-top: 1px solid rgba(100, 255, 218, 0.1);
+            padding: 2rem 0;
+            margin-top: 2rem;
+        }
+
+        .input-group-custom .input-group-text {
+            background: rgba(35, 53, 84, 0.7);
+            border: 1px solid var(--gray-dark);
+            color: var(--teal-primary);
+            border-right: none;
+        }
+
+        .input-group-custom .form-control {
+            border-left: none;
+        }
+
+        @media (max-width: 768px) {
+            .page-header {
+                padding: 1.5rem;
+            }
+            .btn-gradient, .btn-outline-teal, .btn-primary {
+                padding: 0.6rem 1.2rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* ORANGE Recovery Statistics card specific styling */
+        .recovery-card {
+            border-top: 4px solid var(--orange-primary);
+        }
+
+        .recovery-card .card-header {
+            background: linear-gradient(90deg, var(--orange-primary) 0%, var(--orange-light) 100%);
+            color: var(--navy-dark);
+            font-weight: 600;
+            border-bottom: 1px solid rgba(255, 169, 77, 0.2);
+        }
+
+        /* Interactive Tips Icons */
+        .tip-icon {
+            width: 30px;
+            height: 30px;
+            background: rgba(255, 169, 77, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--orange-primary);
+            margin-right: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .tip-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .tip-item:hover {
+            background: rgba(255, 169, 77, 0.1);
+            transform: translateX(5px);
+        }
+
+        .tip-item:hover .tip-icon {
+            background: var(--orange-primary);
+            color: var(--navy-dark);
+            transform: rotate(10deg);
+        }
+
+        .tip-item.active .tip-icon {
+            background: var(--orange-primary);
+            color: var(--navy-dark);
+            animation: pulse 1s infinite;
+        }
+
+        .tip-content {
+            flex: 1;
+        }
+
+        .tip-title {
+            font-weight: 600;
+            color: var(--orange-light);
+            margin-bottom: 3px;
+        }
+
+        .tip-description {
+            color: var(--gray-light);
+            font-size: 0.85rem;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* Teal colored badges for main page */
+        .badge-teal {
+            background: rgba(100, 255, 218, 0.2);
+            color: var(--teal-primary);
+            border: 1px solid rgba(100, 255, 218, 0.3);
+            padding: 0.4rem 0.8rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .badge-teal i {
+            margin-right: 5px;
+        }
+
+        /* Orange badge for tips section */
+        .badge-orange {
+            background: rgba(255, 169, 77, 0.2);
+            color: var(--orange-primary);
+            border: 1px solid rgba(255, 169, 77, 0.3);
+            padding: 0.4rem 0.8rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .badge-orange i {
+            margin-right: 5px;
+        }
+
+        /* Custom text colors */
+        .text-teal {
+            color: var(--teal-primary) !important;
+        }
+
+        .text-orange {
+            color: var(--orange-primary) !important;
+        }
+
+        .text-blue-light {
+            color: var(--blue-light) !important;
+        }
+    </style>
+</head>
+<body>
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
+    <div class="container-fluid">
+        <button class="mobile-menu-btn" id="mobileMenuBtn">
+            <i class="fas fa-bars"></i>
+        </button>
+        <a class="navbar-brand ms-3" href="/">
+            <div class="d-flex align-items-center">
+                <div class="rounded-circle bg-gradient d-flex align-items-center justify-content-center me-2"
+                     style="width: 36px; height: 36px; background: linear-gradient(135deg, #64ffda 0%, #57cbff 100%);">
+                    <i class="fas fa-search-location text-dark"></i>
+                </div>
+                <span class="fw-bold">UEP Lost & Found</span>
+            </div>
+        </a>
+
+        <div class="navbar-nav ms-auto me-3">
+            <div class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle d-flex align-items-center user-dropdown" href="#" id="userDropdown"
+                   role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="d-flex flex-column">
+                        <span class="fw-bold" th:text="${user.firstName} + ' ' + ${user.lastName}">Angel</span>
+                        <small class="text-gray-light" th:text="${user.role}">STUDENT</small>
+                    </div>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end dropdown-menu-custom" aria-labelledby="userDropdown">
+                    <li>
+                        <a class="dropdown-item dropdown-item-custom" href="/user/profile">
+                            <i class="fas fa-user-edit me-2"></i>Edit Profile
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item dropdown-item-custom" href="/user/my-reports">
+                            <i class="fas fa-file-alt me-2"></i>My Reports
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item dropdown-item-custom" href="/user/notifications">
+                            <i class="fas fa-bell me-2"></i>Notifications
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item dropdown-item-custom" href="/user/settings">
+                            <i class="fas fa-cog me-2"></i>Settings
+                        </a>
+                    </li>
+                    <li><hr class="dropdown-divider" style="border-color: rgba(100, 255, 218, 0.1);"></li>
+                    <li>
+                        <form th:action="@{/logout}" method="post" id="logoutForm">
+                            <button type="submit" class="dropdown-item dropdown-item-custom text-danger w-100 text-start">
+                                <i class="fas fa-sign-out-alt me-2"></i>Logout
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+    <div class="p-3">
+        <h6 class="text-gray-light mb-3 px-3">MAIN MENU</h6>
+        <a href="/user/dashboard" class="sidebar-item">
+            <i class="fas fa-home"></i>
+            <span>Dashboard</span>
+        </a>
+        <a href="/user/report-lost" class="sidebar-item active">
+            <i class="fas fa-exclamation-circle"></i>
+            <span>Report Lost Item</span>
+        </a>
+        <a href="/user/report-found" class="sidebar-item">
+            <i class="fas fa-check-circle"></i>
+            <span>Report Found Item</span>
+        </a>
+        <a href="/user/search" class="sidebar-item">
+            <i class="fas fa-search"></i>
+            <span>Search Items</span>
+        </a>
+        <a href="/user/my-reports" class="sidebar-item">
+            <i class="fas fa-history"></i>
+            <span>My Reports</span>
+        </a>
+
+        <h6 class="text-gray-light mb-3 px-3 mt-4">MANAGE</h6>
+        <a href="/user/notifications" class="sidebar-item">
+            <i class="fas fa-bell"></i>
+            <span>Notifications</span>
+        </a>
+        <a href="/user/settings" class="sidebar-item">
+            <i class="fas fa-cog"></i>
+            <span>Settings</span>
+        </a>
+        <a href="/user/help" class="sidebar-item">
+            <i class="fas fa-question-circle"></i>
+            <span>Help & Support</span>
+        </a>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="main-content" id="mainContent">
+    <!-- Page Header -->
+    <div class="page-header fade-in">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="mb-2"><i class="fas fa-exclamation-circle me-2"></i>Report Lost Item</h1>
+                <p class="text-gray-light mb-0">Lost something on campus? Report it here to increase your chances of getting it back.</p>
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                    <span class="badge-teal">
+                        <i class="fas fa-bolt"></i>Quick Reporting
+                    </span>
+                    <span class="badge-teal">
+                        <i class="fas fa-shield-alt"></i>Secure Process
+                    </span>
+                    <span class="badge-teal">
+                        <i class="fas fa-users"></i>Campus Network
+                    </span>
+                </div>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <a href="/user/dashboard" class="btn-outline-teal">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lost Item Form -->
+    <div class="row fade-in">
+        <div class="col-lg-8">
+            <div class="card-custom mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Item Details</h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/user/report-lost}" method="post" enctype="multipart/form-data" id="lostItemForm">
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-3">
+                                <label for="itemName" class="form-label">Item Name</label>
+                                <input type="text" class="form-control form-control-custom" id="itemName" name="itemName"
+                                       placeholder="e.g., Black iPhone 13, Blue Backpack, Student ID" required>
+                                <div class="form-text"><i class="fas fa-lightbulb text-teal me-1"></i> Be specific for better identification</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="category" class="form-label">Category</label>
+                                <select class="form-select form-select-custom" id="category" name="category" required>
+                                    <option value="">Select Category</option>
+                                    <option value="ELECTRONICS">Electronics</option>
+                                    <option value="DOCUMENTS">Documents</option>
+                                    <option value="ACCESSORIES">Accessories</option>
+                                    <option value="CLOTHING">Clothing</option>
+                                    <option value="BAGS">Bags & Wallets</option>
+                                    <option value="KEYS">Keys</option>
+                                    <option value="JEWELRY">Jewelry</option>
+                                    <option value="BOOKS">Books & Notes</option>
+                                    <option value="OTHER">Other</option>
+                                </select>
+                                <div class="form-text"><i class="fas fa-filter text-teal me-1"></i> Helps categorize your report</div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea class="form-control form-control-custom" id="description" name="description"
+                                      rows="3" required maxlength="500"
+                                      placeholder="Describe the item in detail (color, brand, size, distinguishing features, serial numbers, etc.)"></textarea>
+                            <div class="d-flex justify-content-between align-items-center mt-1">
+                                <div class="form-text"><i class="fas fa-align-left text-teal me-1"></i> Be as detailed as possible to help others identify your item</div>
+                                <div id="charCounter" class="form-text">0/500</div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-3">
+                                <label for="lostDate" class="form-label">Date Lost</label>
+                                <input type="date" class="form-control form-control-custom" id="lostDate" name="lostDate" required>
+                                <div class="form-text"><i class="fas fa-calendar text-teal me-1"></i> When did you last see the item?</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="lostLocation" class="form-label">Location Lost</label>
+                                <input type="text" class="form-control form-control-custom" id="lostLocation" name="lostLocation" required
+                                       placeholder="e.g., Library, Cafeteria, Building A, Room 101, Parking Lot">
+                                <div class="form-text"><i class="fas fa-map-marker-alt text-teal me-1"></i> Specific location helps in searching</div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="contactInfo" class="form-label">Contact Information</label>
+                            <textarea class="form-control form-control-custom" id="contactInfo" name="contactInfo" rows="2" required
+                                      placeholder="How should people contact you if found? (Phone, Email, Room Number)"></textarea>
+                            <div class="form-text"><i class="fas fa-phone text-teal me-1"></i> This information will be visible to users who might have found your item</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="reward" class="form-label optional">Reward</label>
+                            <div class="input-group input-group-custom">
+                                <span class="input-group-text">₱</span>
+                                <input type="number" class="form-control form-control-custom" id="reward" name="reward"
+                                       placeholder="Optional reward amount" min="0" step="100">
+                            </div>
+                            <div class="form-text"><i class="fas fa-gift text-teal me-1"></i> Offering a reward can increase the chances of your item being returned by 40%</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="image" class="form-label optional">Item Image</label>
+                            <div class="file-input-container">
+                                <input type="file" class="form-control" id="image" name="image" accept="image/*" onchange="previewImage(event)">
+                                <label for="image" class="file-input-label">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <span>Click to upload a photo (max 5MB)</span>
+                                </label>
+                            </div>
+                            <div class="form-text"><i class="fas fa-camera text-teal me-1"></i> Items with photos are 3x more likely to be returned!</div>
+                            <div id="imagePreview" class="mt-3 d-none">
+                                <div class="d-flex align-items-start">
+                                    <img id="preview" class="img-fluid rounded me-3" style="max-height: 150px; width: 150px; object-fit: cover;" alt="Image Preview">
+                                    <div class="flex-grow-1">
+                                        <div class="mb-2">
+                                            <strong>Image Preview</strong>
+                                            <small class="text-gray-light d-block">Make sure the item is clearly visible</small>
+                                        </div>
+                                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeImage()">
+                                            <i class="fas fa-times me-1"></i>Remove Image
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="terms" required>
+                                <label class="form-check-label" for="terms">
+                                    I confirm that the information provided is accurate to the best of my knowledge
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <button type="reset" class="btn-outline-teal" onclick="resetForm()">
+                                <i class="fas fa-eraser me-2"></i>Clear Form
+                            </button>
+                            <button type="submit" class="btn-primary" id="submitBtn">
+                                <i class="fas fa-paper-plane me-2"></i>Submit Lost Item Report
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tips Section -->
+        <div class="col-lg-4">
+            <div class="card-custom mb-4 tips-card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-lightbulb me-2"></i>Smart Tips for Success</h5>
+                    <span class="badge-orange">
+                        <i class="fas fa-star me-1"></i>7 Tips
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div id="tipsContainer">
+                        <div class="tip-item" data-tip="1">
+                            <div class="tip-icon">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <div class="tip-content">
+                                <div class="tip-title">Search Nearby First</div>
+                                <div class="tip-description">Check immediate area and retrace your steps</div>
+                            </div>
+                        </div>
+                        <div class="tip-item" data-tip="2">
+                            <div class="tip-icon">
+                                <i class="fas fa-camera"></i>
+                            </div>
+                            <div class="tip-content">
+                                <div class="tip-title">Upload Clear Photos</div>
+                                <div class="tip-description">Items with photos are 3x more likely to be found</div>
+                            </div>
+                        </div>
+                        <div class="tip-item" data-tip="3">
+                            <div class="tip-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="tip-content">
+                                <div class="tip-title">Report Immediately</div>
+                                <div class="tip-description">Most items are found within 48 hours of being lost</div>
+                            </div>
+                        </div>
+                        <div class="tip-item" data-tip="4">
+                            <div class="tip-icon">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div class="tip-content">
+                                <div class="tip-title">Be Specific About Location</div>
+                                <div class="tip-description">Exact locations help campus staff search effectively</div>
+                            </div>
+                        </div>
+                        <div class="tip-item" data-tip="5">
+                            <div class="tip-icon">
+                                <i class="fas fa-file-alt"></i>
+                            </div>
+                            <div class="tip-content">
+                                <div class="tip-title">Detailed Descriptions Help</div>
+                                <div class="tip-description">Include brand, color, size, and unique features</div>
+                            </div>
+                        </div>
+                        <div class="tip-item" data-tip="6">
+                            <div class="tip-icon">
+                                <i class="fas fa-gift"></i>
+                            </div>
+                            <div class="tip-content">
+                                <div class="tip-title">Consider a Reward</div>
+                                <div class="tip-description">Rewards increase return chances by 40%</div>
+                            </div>
+                        </div>
+                        <div class="tip-item" data-tip="7">
+                            <div class="tip-icon">
+                                <i class="fas fa-sync-alt"></i>
+                            </div>
+                            <div class="tip-content">
+                                <div class="tip-title">Check Found Items Regularly</div>
+                                <div class="tip-description">New items are reported daily on campus</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tips-progress mt-3">
+                        <div class="tips-progress-bar" id="tipsProgress"></div>
+                    </div>
+                    <div class="tips-counter">
+                        <span>Readiness:</span>
+                        <span id="tipsReadiness">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recovery Statistics -->
+            <div class="card-custom recovery-card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Recovery Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-start mb-3">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center me-3"
+                             style="width: 36px; height: 36px; background: rgba(255, 169, 77, 0.2); color: var(--orange-primary);">
+                            <i class="fas fa-percentage"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-1">75% Recovery Rate</h6>
+                            <p class="text-gray-light small mb-0">Items with photos are 3x more likely to be returned</p>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start mb-3">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center me-3"
+                             style="width: 36px; height: 36px; background: rgba(255, 169, 77, 0.2); color: var(--orange-primary);">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-1">48-Hour Window</h6>
+                            <p class="text-gray-light small mb-0">Most items are reported within 2 days of being lost</p>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center me-3"
+                             style="width: 36px; height: 36px; background: rgba(255, 169, 77, 0.2); color: var(--orange-primary);">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-1">Check Daily</h6>
+                            <p class="text-gray-light small mb-0">New found items are reported every day on campus</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer>
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <div class="d-flex align-items-center">
+                    <div class="rounded-circle bg-gradient d-flex align-items-center justify-content-center me-2"
+                         style="width: 36px; height: 36px; background: linear-gradient(135deg, #64ffda 0%, #57cbff 100%);">
+                        <i class="fas fa-search-location text-dark"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-0">UEP Lost & Found</h6>
+                        <p class="text-gray-light small mb-0">University of Eastern Philippines</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <p class="text-gray-light mb-0 small">&copy; 2025 UEP Lost & Found System</p>
+                <p class="text-gray-light small mb-0">Helping reunite lost items with their owners</p>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Mobile menu toggle
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const sidebar = document.getElementById('sidebar');
+    const mainContent = document.getElementById('mainContent');
+
+    mobileMenuBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        sidebar.classList.toggle('active');
+        mobileMenuBtn.innerHTML = sidebar.classList.contains('active')
+            ? '<i class="fas fa-times"></i>'
+            : '<i class="fas fa-bars"></i>';
+    });
+
+    // Close sidebar when clicking outside on mobile
+    document.addEventListener('click', function(event) {
+        if (window.innerWidth <= 992 &&
+            !sidebar.contains(event.target) &&
+            !mobileMenuBtn.contains(event.target) &&
+            sidebar.classList.contains('active')) {
+            sidebar.classList.remove('active');
+            mobileMenuBtn.innerHTML = '<i class="fas fa-bars"></i>';
+        }
+    });
+
+    // Close sidebar when window is resized to desktop
+    window.addEventListener('resize', function() {
+        if (window.innerWidth > 992 && sidebar.classList.contains('active')) {
+            sidebar.classList.remove('active');
+            mobileMenuBtn.innerHTML = '<i class="fas fa-bars"></i>';
+        }
+    });
+
+    // Set today's date as max for lost date
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('lostDate').max = today;
+    document.getElementById('lostDate').value = today;
+
+    // Image preview functionality
+    function previewImage(event) {
+        const input = event.target;
+        const preview = document.getElementById('preview');
+        const previewContainer = document.getElementById('imagePreview');
+
+        if (input.files && input.files[0]) {
+            const file = input.files[0];
+
+            // Check file size (max 5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                showToast('File size must be less than 5MB', 'error');
+                input.value = '';
+                return;
+            }
+
+            // Check file type
+            if (!file.type.match('image.*')) {
+                showToast('Please select an image file (JPEG, PNG, etc.)', 'error');
+                input.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                preview.src = e.target.result;
+                previewContainer.classList.remove('d-none');
+                updateTipsReadiness();
+            }
+
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function removeImage() {
+        const input = document.getElementById('image');
+        const previewContainer = document.getElementById('imagePreview');
+
+        input.value = '';
+        previewContainer.classList.add('d-none');
+        updateTipsReadiness();
+        showToast('Image removed', 'info');
+    }
+
+    // Form reset functionality
+    function resetForm() {
+        if (confirm('Are you sure you want to clear all form data?')) {
+            document.getElementById('lostItemForm').reset();
+            document.getElementById('lostDate').value = today;
+            removeImage();
+            resetTipsReadiness();
+            showToast('Form cleared successfully', 'info');
+        }
+    }
+
+    // Tips interaction functionality
+    let tipsCompleted = 0;
+    const totalTips = 7;
+
+    function updateTipsReadiness() {
+        tipsCompleted = 0;
+
+        // Check form completion
+        const form = document.getElementById('lostItemForm');
+        const inputs = form.querySelectorAll('input[required], select[required], textarea[required]');
+
+        inputs.forEach(input => {
+            if (input.type === 'checkbox') {
+                if (input.checked) tipsCompleted++;
+            } else if (input.value.trim() !== '') {
+                tipsCompleted++;
+            }
+        });
+
+        // Check image upload
+        const imageInput = document.getElementById('image');
+        if (imageInput.files.length > 0) {
+            tipsCompleted++;
+        }
+
+        // Check description length
+        const description = document.getElementById('description');
+        if (description.value.length > 100) {
+            tipsCompleted++;
+        }
+
+        // Limit to total tips
+        tipsCompleted = Math.min(tipsCompleted, totalTips);
+
+        // Update progress bar
+        const progress = (tipsCompleted / totalTips) * 100;
+        document.getElementById('tipsProgress').style.width = `${progress}%`;
+        document.getElementById('tipsReadiness').textContent = `${Math.round(progress)}%`;
+
+        // Update tip items
+        updateTipItems();
+    }
+
+    function updateTipItems() {
+        const tipItems = document.querySelectorAll('.tip-item');
+        tipItems.forEach((item, index) => {
+            if (index < tipsCompleted) {
+                item.classList.add('active');
+            } else {
+                item.classList.remove('active');
+            }
+        });
+    }
+
+    function resetTipsReadiness() {
+        tipsCompleted = 0;
+        document.getElementById('tipsProgress').style.width = '0%';
+        document.getElementById('tipsReadiness').textContent = '0%';
+        updateTipItems();
+    }
+
+    // Add click handlers to tip items
+    document.querySelectorAll('.tip-item').forEach(item => {
+        item.addEventListener('click', function() {
+            const tipNumber = parseInt(this.getAttribute('data-tip'));
+            const tips = [
+                { field: 'lostLocation', message: 'Try searching the exact location you lost the item' },
+                { field: 'image', message: 'Uploading a clear photo greatly increases recovery chances!' },
+                { field: 'lostDate', message: 'Reporting immediately improves your chances by 60%' },
+                { field: 'lostLocation', message: 'Being specific about location helps campus staff search' },
+                { field: 'description', message: 'Detailed descriptions make it easier for others to identify your item' },
+                { field: 'reward', message: 'Even a small reward can motivate people to return your item' },
+                { field: null, message: 'Check the Found Items section daily for new reports' }
+            ];
+
+            const tip = tips[tipNumber - 1];
+            if (tip.field) {
+                const field = document.getElementById(tip.field);
+                if (field) {
+                    field.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    field.focus();
+                    if (field.type === 'text' || field.type === 'textarea') {
+                        field.style.animation = 'none';
+                        setTimeout(() => {
+                            field.style.animation = 'pulse 0.5s ease';
+                        }, 10);
+                    }
+                }
+            }
+            showToast(`💡 ${tip.message}`, 'info');
+        });
+    });
+
+    // Monitor form changes for tips readiness
+    document.querySelectorAll('#lostItemForm input, #lostItemForm select, #lostItemForm textarea').forEach(field => {
+        field.addEventListener('input', updateTipsReadiness);
+        field.addEventListener('change', updateTipsReadiness);
+    });
+
+    // Character counter for description
+    const description = document.getElementById('description');
+    const charCounter = document.getElementById('charCounter');
+
+    description.addEventListener('input', function() {
+        const length = this.value.length;
+        charCounter.textContent = `${length}/500`;
+
+        if (length > 450) {
+            charCounter.style.color = 'var(--warning-orange)';
+        } else if (length > 480) {
+            charCounter.style.color = 'var(--error-red)';
+        } else if (length > 100) {
+            charCounter.style.color = 'var(--teal-primary)';
+        } else {
+            charCounter.style.color = 'var(--gray-light)';
+        }
+
+        updateTipsReadiness();
+    });
+
+    // Form submission validation
+    document.getElementById('lostItemForm').addEventListener('submit', function(e) {
+        // Validate required fields
+        const requiredFields = ['itemName', 'category', 'description', 'lostDate', 'lostLocation', 'contactInfo'];
+        let isValid = true;
+
+        requiredFields.forEach(fieldId => {
+            const field = document.getElementById(fieldId);
+            if (!field.value.trim()) {
+                field.classList.add('is-invalid');
+                isValid = false;
+            } else {
+                field.classList.remove('is-invalid');
+            }
+        });
+
+        // Validate lost date is not in the future
+        const lostDate = new Date(document.getElementById('lostDate').value);
+        const todayDate = new Date();
+        todayDate.setHours(0, 0, 0, 0);
+
+        if (lostDate > todayDate) {
+            document.getElementById('lostDate').classList.add('is-invalid');
+            isValid = false;
+        }
+
+        // Validate terms checkbox
+        const terms = document.getElementById('terms');
+        if (!terms.checked) {
+            terms.classList.add('is-invalid');
+            isValid = false;
+        } else {
+            terms.classList.remove('is-invalid');
+        }
+
+        // Validate description length
+        if (description.value.length < 20) {
+            description.classList.add('is-invalid');
+            showToast('Please provide a more detailed description (at least 20 characters)', 'error');
+            isValid = false;
+        } else {
+            description.classList.remove('is-invalid');
+        }
+
+        if (!isValid) {
+            e.preventDefault();
+            showToast('Please fill in all required fields correctly', 'error');
+
+            // Scroll to first invalid field
+            const firstInvalid = document.querySelector('.is-invalid');
+            if (firstInvalid) {
+                firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        } else {
+            // Show loading state
+            const submitBtn = document.getElementById('submitBtn');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Submitting...';
+            submitBtn.disabled = true;
+
+            // Calculate completion percentage
+            const completion = Math.round((tipsCompleted / totalTips) * 100);
+
+            // Show success toast after delay
+            setTimeout(() => {
+                showToast(`✅ Lost item reported successfully! Your report is ${completion}% complete.`, 'success');
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+
+                // Reset form after successful submission
+                setTimeout(() => {
+                    this.reset();
+                    document.getElementById('lostDate').value = today;
+                    removeImage();
+                    resetTipsReadiness();
+                }, 2000);
+            }, 2000);
+        }
+    });
+
+    // Toast notification function
+    function showToast(message, type = 'info') {
+        // Create toast container if it doesn't exist
+        let toastContainer = document.getElementById('toastContainer');
+        if (!toastContainer) {
+            toastContainer = document.createElement('div');
+            toastContainer.id = 'toastContainer';
+            toastContainer.style.position = 'fixed';
+            toastContainer.style.top = '20px';
+            toastContainer.style.right = '20px';
+            toastContainer.style.zIndex = '9999';
+            document.body.appendChild(toastContainer);
+        }
+
+        // Create toast
+        const toast = document.createElement('div');
+        toast.className = 'toast-alert';
+        toast.style.cssText = `
+            background: ${type === 'success' ? 'rgba(32, 201, 151, 0.9)' :
+                          type === 'error' ? 'rgba(255, 107, 107, 0.9)' :
+                          type === 'info' ? 'rgba(255, 169, 77, 0.9)' :
+                          'rgba(87, 203, 255, 0.9)'};
+            color: ${type === 'info' ? 'var(--navy-dark)' : 'white'};
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            backdrop-filter: blur(10px);
+            border: 1px solid ${type === 'success' ? '#20c997' :
+                              type === 'error' ? '#ff6b6b' :
+                              type === 'info' ? '#ffa94d' : '#57cbff'};
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            max-width: 300px;
+        `;
+
+        const icon = type === 'success' ? 'fa-check-circle' :
+                     type === 'error' ? 'fa-exclamation-circle' :
+                     type === 'info' ? 'fa-lightbulb' : 'fa-info-circle';
+
+        toast.innerHTML = `
+            <div class="d-flex align-items-center">
+                <i class="fas ${icon} me-2"></i>
+                <span>${message}</span>
+            </div>
+        `;
+
+        toastContainer.appendChild(toast);
+
+        // Animate in
+        setTimeout(() => {
+            toast.style.transform = 'translateX(0)';
+        }, 10);
+
+        // Remove after 3 seconds
+        setTimeout(() => {
+            toast.style.transform = 'translateX(100%)';
+            setTimeout(() => {
+                toastContainer.removeChild(toast);
+                if (toastContainer.children.length === 0) {
+                    document.body.removeChild(toastContainer);
+                }
+            }, 300);
+        }, 3000);
+    }
+
+    // Add focus effects to form controls
+    document.querySelectorAll('.form-control-custom, .form-select-custom').forEach(control => {
+        control.addEventListener('focus', function() {
+            this.style.borderColor = 'var(--teal-primary)';
+            this.style.boxShadow = '0 0 0 0.25rem rgba(100, 255, 218, 0.25)';
+        });
+
+        control.addEventListener('blur', function() {
+            this.style.borderColor = '';
+            this.style.boxShadow = '';
+        });
+    });
+
+    // Smooth scroll to top when clicking on logo
+    document.querySelector('.navbar-brand').addEventListener('click', function(e) {
+        e.preventDefault();
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+    });
+
+    // Handle logout form submission
+    document.getElementById('logoutForm')?.addEventListener('submit', function(e) {
+        e.preventDefault();
+        if (confirm('Are you sure you want to logout?')) {
+            this.submit();
+        }
+    });
+
+    // Initialize tips readiness on load
+    updateTipsReadiness();
+
+    // Add animation to progress bar on page load
+    setTimeout(() => {
+        const progressBar = document.getElementById('tipsProgress');
+        progressBar.style.transition = 'width 1.5s ease-in-out';
+    }, 500);
+</script>
+</body>
+</html>

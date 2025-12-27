@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Reports - UEP Lost & Found</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --navy-dark: #0a192f;
+            --navy-medium: #112240;
+            --navy-light: #233554;
+            --teal-primary: #64ffda;
+            --teal-light: #88ffdb;
+            --blue-light: #57cbff;
+            --white: #e6f1ff;
+            --gray-light: #a8b2d1;
+            --gray-dark: #495670;
+            --success-green: #20c997;
+            --warning-orange: #ffa94d;
+            --error-red: #ff6b6b;
+            --info-blue: #57cbff;
+            --orange-primary: #ffa94d;
+            --orange-light: #ffc078;
+            --orange-dark: #ff922b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-medium) 100%);
+            color: var(--white);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(10, 25, 47, 0.5);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, var(--teal-primary) 0%, var(--blue-light) 100%);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, var(--teal-light) 0%, var(--blue-light) 100%);
+        }
+
+        .navbar-custom {
+            background: rgba(10, 25, 47, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(100, 255, 218, 0.1);
+            padding: 0.8rem 0;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1050;
+        }
+
+        .sidebar {
+            background: rgba(17, 34, 64, 0.9);
+            border-right: 1px solid rgba(100, 255, 218, 0.1);
+            min-height: calc(100vh - 70px);
+            position: fixed;
+            width: 250px;
+            left: 0;
+            top: 70px;
+            z-index: 100;
+            transition: all 0.3s ease;
+            overflow-y: auto;
+            height: calc(100vh - 70px);
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 2rem;
+            padding-top: calc(70px + 2rem);
+            transition: all 0.3s ease;
+            min-height: 100vh;
+        }
+
+        @media (max-width: 992px) {
+            .sidebar {
+                left: -250px;
+            }
+            .main-content {
+                margin-left: 0;
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+            .sidebar.active {
+                left: 0;
+            }
+        }
+
+        .sidebar-item {
+            padding: 1rem 1.5rem;
+            color: var(--gray-light);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            border-left: 3px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .sidebar-item:hover, .sidebar-item.active {
+            background: rgba(100, 255, 218, 0.1);
+            color: var(--teal-primary);
+            border-left-color: var(--teal-primary);
+        }
+
+        .sidebar-item i {
+            width: 24px;
+            margin-right: 12px;
+            font-size: 1.1rem;
+        }
+
+        .card-custom {
+            background: rgba(17, 34, 64, 0.9);
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .card-custom:hover {
+            transform: translateY(-5px);
+            border-color: var(--teal-primary);
+            box-shadow: 0 12px 40px rgba(100, 255, 218, 0.15);
+        }
+
+        .btn-gradient {
+            background: linear-gradient(135deg, var(--teal-primary) 0%, var(--success-green) 100%);
+            border: none;
+            color: var(--navy-dark);
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(100, 255, 218, 0.3);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+
+        .btn-gradient:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(100, 255, 218, 0.4);
+            color: var(--navy-dark);
+        }
+
+        .btn-outline-teal {
+            border: 2px solid var(--teal-primary);
+            color: var(--teal-primary);
+            background: transparent;
+            border-radius: 50px;
+            padding: 0.75rem 1.5rem;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+
+        .btn-outline-teal:hover {
+            background: var(--teal-primary);
+            color: var(--navy-dark);
+            transform: translateY(-3px);
+        }
+
+        .form-control-custom, .form-select-custom {
+            background: rgba(35, 53, 84, 0.7);
+            border: 1px solid var(--gray-dark);
+            color: var(--white);
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control-custom:focus, .form-select-custom:focus {
+            background: rgba(35, 53, 84, 0.9);
+            border-color: var(--teal-primary);
+            color: var(--white);
+            box-shadow: 0 0 0 0.25rem rgba(100, 255, 218, 0.25);
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--teal-primary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, rgba(100, 255, 218, 0.1) 0%, rgba(32, 201, 151, 0.1) 100%);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid rgba(100, 255, 218, 0.2);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(135deg, var(--teal-primary) 0%, var(--success-green) 100%);
+            opacity: 0.1;
+            border-radius: 50%;
+            transform: translate(50px, -50px);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: transparent;
+            border: none;
+            color: var(--teal-primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        @media (max-width: 992px) {
+            .mobile-menu-btn {
+                display: block;
+            }
+            .main-content {
+                padding: 1rem;
+                padding-top: calc(70px + 1rem);
+            }
+        }
+
+        .user-dropdown {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .user-dropdown:hover {
+            background: rgba(100, 255, 218, 0.1);
+            border-radius: 10px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--teal-primary) 0%, var(--blue-light) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--navy-dark);
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .dropdown-menu-custom {
+            background: var(--navy-medium);
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .dropdown-item-custom {
+            color: var(--white);
+            padding: 0.75rem 1.25rem;
+            border-radius: 8px;
+            margin: 0.25rem 0.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .dropdown-item-custom:hover {
+            background: rgba(100, 255, 218, 0.1);
+            color: var(--teal-primary);
+            transform: translateX(5px);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        footer {
+            background: rgba(10, 25, 47, 0.9);
+            border-top: 1px solid rgba(100, 255, 218, 0.1);
+            padding: 2rem 0;
+            margin-top: 2rem;
+        }
+
+        /* Badge Styles */
+        .badge-teal {
+            background: rgba(100, 255, 218, 0.2);
+            color: var(--teal-primary);
+            border: 1px solid rgba(100, 255, 218, 0.3);
+            padding: 0.4rem 0.8rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .badge-teal i {
+            margin-right: 5px;
+        }
+
+        /* Status Badges */
+        .badge-status {
+            padding: 0.35rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge-pending {
+            background: rgba(255, 169, 77, 0.2);
+            color: var(--orange-primary);
+            border: 1px solid rgba(255, 169, 77, 0.3);
+        }
+
+        .badge-resolved {
+            background: rgba(32, 201, 151, 0.2);
+            color: var(--success-green);
+            border: 1px solid rgba(32, 201, 151, 0.3);
+        }
+
+        .badge-active {
+            background: rgba(100, 255, 218, 0.2);
+            color: var(--teal-primary);
+            border: 1px solid rgba(100, 255, 218, 0.3);
+        }
+
+        .badge-closed {
+            background: rgba(168, 178, 209, 0.2);
+            color: var(--gray-light);
+            border: 1px solid rgba(168, 178, 209, 0.3);
+        }
+
+        /* Report Card */
+        .report-card {
+            border-left: 4px solid var(--teal-primary);
+            transition: all 0.3s ease;
+        }
+
+        .report-card:hover {
+            transform: translateX(5px);
+            border-left-color: var(--orange-primary);
+            box-shadow: 0 8px 25px rgba(100, 255, 218, 0.15);
+        }
+
+        .report-card.resolved {
+            border-left-color: var(--success-green);
+        }
+
+        .report-card.closed {
+            border-left-color: var(--gray-light);
+        }
+
+        .report-card.pending {
+            border-left-color: var(--orange-primary);
+        }
+
+        /* Filter Styles */
+        .filter-btn {
+            background: rgba(35, 53, 84, 0.7);
+            border: 1px solid var(--gray-dark);
+            color: var(--gray-light);
+            border-radius: 10px;
+            padding: 0.5rem 1rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: rgba(100, 255, 218, 0.1);
+            color: var(--teal-primary);
+            border-color: var(--teal-primary);
+        }
+
+        /* Search Bar */
+        .search-container {
+            position: relative;
+        }
+
+        .search-container i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--teal-primary);
+        }
+
+        .search-container input {
+            padding-left: 45px;
+            background: rgba(35, 53, 84, 0.7);
+            border: 1px solid var(--gray-dark);
+            color: var(--white);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .search-container input:focus {
+            background: rgba(35, 53, 84, 0.9);
+            border-color: var(--teal-primary);
+            color: var(--white);
+            box-shadow: 0 0 0 0.25rem rgba(100, 255, 218, 0.25);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: var(--gray-dark);
+            margin-bottom: 1.5rem;
+        }
+
+        .empty-state h4 {
+            color: var(--gray-light);
+            margin-bottom: 1rem;
+        }
+
+        .empty-state p {
+            color: var(--gray-dark);
+            margin-bottom: 2rem;
+        }
+
+        /* Stats Cards */
+        .stats-card {
+            border-top: 4px solid var(--teal-primary);
+            text-align: center;
+            padding: 1.5rem;
+        }
+
+        .stats-card .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--teal-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stats-card .stat-label {
+            color: var(--gray-light);
+            font-size: 0.9rem;
+        }
+
+        /* Pagination */
+        .pagination-custom .page-link {
+            background: rgba(35, 53, 84, 0.7);
+            border: 1px solid var(--gray-dark);
+            color: var(--teal-primary);
+            margin: 0 3px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .pagination-custom .page-link:hover {
+            background: rgba(100, 255, 218, 0.1);
+            border-color: var(--teal-primary);
+            transform: translateY(-2px);
+        }
+
+        .pagination-custom .page-item.active .page-link {
+            background: var(--teal-primary);
+            border-color: var(--teal-primary);
+            color: var(--navy-dark);
+            font-weight: bold;
+        }
+
+        /* Action Buttons */
+        .action-btn {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid transparent;
+            cursor: pointer;
+        }
+
+        .action-btn.view {
+            background: rgba(100, 255, 218, 0.1);
+            color: var(--teal-primary);
+            border-color: rgba(100, 255, 218, 0.3);
+        }
+
+        .action-btn.view:hover {
+            background: var(--teal-primary);
+            color: var(--navy-dark);
+        }
+
+        .action-btn.edit {
+            background: rgba(255, 169, 77, 0.1);
+            color: var(--orange-primary);
+            border-color: rgba(255, 169, 77, 0.3);
+        }
+
+        .action-btn.edit:hover {
+            background: var(--orange-primary);
+            color: var(--navy-dark);
+        }
+
+        .action-btn.delete {
+            background: rgba(255, 107, 107, 0.1);
+            color: var(--error-red);
+            border-color: rgba(255, 107, 107, 0.3);
+        }
+
+        .action-btn.delete:hover {
+            background: var(--error-red);
+            color: white;
+        }
+
+        /* Modal Custom */
+        .modal-custom .modal-content {
+            background: var(--navy-medium);
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-custom .modal-header {
+            border-bottom: 1px solid rgba(100, 255, 218, 0.1);
+        }
+
+        .modal-custom .modal-footer {
+            border-top: 1px solid rgba(100, 255, 218, 0.1);
+        }
+
+        /* Loading Animation */
+        .loading-spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(100, 255, 218, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--teal-primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .page-header {
+                padding: 1.5rem;
+            }
+            .stats-card {
+                margin-bottom: 1rem;
+            }
+            .filter-buttons {
+                overflow-x: auto;
+                flex-wrap: nowrap;
+                padding-bottom: 10px;
+            }
+            .filter-btn {
+                white-space: nowrap;
+            }
+        }
+
+        /* Toast Notification */
+        .toast-alert {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            max-width: 300px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Text Colors */
+        .text-teal {
+            color: var(--teal-primary) !important;
+        }
+
+        .text-gray-light {
+            color: var(--gray-light) !important;
+        }
+
+        .text-gray-dark {
+            color: var(--gray-dark) !important;
+        }
+    </style>
+</head>
+<body>
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
+    <div class="container-fluid">
+        <button class="mobile-menu-btn" id="mobileMenuBtn">
+            <i class="fas fa-bars"></i>
+        </button>
+        <a class="navbar-brand ms-3" href="/">
+            <div class="d-flex align-items-center">
+                <div class="rounded-circle bg-gradient d-flex align-items-center justify-content-center me-2"
+                     style="width: 36px; height: 36px; background: linear-gradient(135deg, #64ffda 0%, #57cbff 100%);">
+                    <i class="fas fa-search-location text-dark"></i>
+                </div>
+                <span class="fw-bold">UEP Lost & Found</span>
+            </div>
+        </a>
+
+        <div class="navbar-nav ms-auto me-3">
+            <div class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle d-flex align-items-center user-dropdown" href="#" id="userDropdown"
+                   role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="d-flex flex-column">
+                        <span class="fw-bold" th:text="${user.firstName} + ' ' + ${user.lastName}">Angel</span>
+                        <small class="text-gray-light" th:text="${user.role}">STUDENT</small>
+                    </div>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end dropdown-menu-custom" aria-labelledby="userDropdown">
+                    <li>
+                        <a class="dropdown-item dropdown-item-custom" href="/user/profile">
+                            <i class="fas fa-user-edit me-2"></i>Edit Profile
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item dropdown-item-custom" href="/user/my-reports">
+                            <i class="fas fa-file-alt me-2"></i>My Reports
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item dropdown-item-custom" href="/user/notifications">
+                            <i class="fas fa-bell me-2"></i>Notifications
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item dropdown-item-custom" href="/user/settings">
+                            <i class="fas fa-cog me-2"></i>Settings
+                        </a>
+                    </li>
+                    <li><hr class="dropdown-divider" style="border-color: rgba(100, 255, 218, 0.1);"></li>
+                    <li>
+                        <form th:action="@{/logout}" method="post" id="logoutForm">
+                            <button type="submit" class="dropdown-item dropdown-item-custom text-danger w-100 text-start">
+                                <i class="fas fa-sign-out-alt me-2"></i>Logout
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+    <div class="p-3">
+        <h6 class="text-gray-light mb-3 px-3">MAIN MENU</h6>
+        <a href="/user/dashboard" class="sidebar-item">
+            <i class="fas fa-home"></i>
+            <span>Dashboard</span>
+        </a>
+        <a href="/user/report-lost" class="sidebar-item">
+            <i class="fas fa-exclamation-circle"></i>
+            <span>Report Lost Item</span>
+        </a>
+        <a href="/user/report-found" class="sidebar-item">
+            <i class="fas fa-check-circle"></i>
+            <span>Report Found Item</span>
+        </a>
+        <a href="/user/search" class="sidebar-item">
+            <i class="fas fa-search"></i>
+            <span>Search Items</span>
+        </a>
+        <a href="/user/my-reports" class="sidebar-item active">
+            <i class="fas fa-history"></i>
+            <span>My Reports</span>
+        </a>
+
+        <h6 class="text-gray-light mb-3 px-3 mt-4">MANAGE</h6>
+        <a href="/user/notifications" class="sidebar-item">
+            <i class="fas fa-bell"></i>
+            <span>Notifications</span>
+        </a>
+        <a href="/user/settings" class="sidebar-item">
+            <i class="fas fa-cog"></i>
+            <span>Settings</span>
+        </a>
+        <a href="/user/help" class="sidebar-item">
+            <i class="fas fa-question-circle"></i>
+            <span>Help & Support</span>
+        </a>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="main-content" id="mainContent">
+    <!-- Page Header -->
+    <div class="page-header fade-in">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="mb-2"><i class="fas fa-history me-2"></i>My Reports</h1>
+                <p class="text-gray-light mb-0">Track and manage all your lost and found item reports in one place.</p>
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                    <span class="badge-teal">
+                        <i class="fas fa-clock"></i>Track Status
+                    </span>
+                    <span class="badge-teal">
+                        <i class="fas fa-edit"></i>Manage Reports
+                    </span>
+                    <span class="badge-teal">
+                        <i class="fas fa-chart-line"></i>View Analytics
+                    </span>
+                </div>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <a href="/user/dashboard" class="btn-outline-teal">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row fade-in mb-4">
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card-custom stats-card">
+                <div class="stat-number" id="totalReports">0</div>
+                <div class="stat-label">Total Reports</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card-custom stats-card">
+                <div class="stat-number" id="activeReports">0</div>
+                <div class="stat-label">Active</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card-custom stats-card">
+                <div class="stat-number" id="resolvedReports">0</div>
+                <div class="stat-label">Resolved</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card-custom stats-card">
+                <div class="stat-number" id="recoveryRate">0%</div>
+                <div class="stat-label">Recovery Rate</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters and Search -->
+    <div class="card-custom mb-4 fade-in">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-md-6 mb-3 mb-md-0">
+                    <div class="search-container">
+                        <i class="fas fa-search"></i>
+                        <input type="text" class="form-control" id="searchReports"
+                               placeholder="Search reports by item name, category, or location...">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="d-flex flex-wrap align-items-center justify-content-md-end gap-2">
+                        <span class="text-teal fw-bold me-2">Filter:</span>
+                        <div class="d-flex flex-wrap filter-buttons">
+                            <button class="filter-btn active" data-filter="all">
+                                <i class="fas fa-layer-group me-1"></i>All
+                            </button>
+                            <button class="filter-btn" data-filter="lost">
+                                <i class="fas fa-exclamation-circle me-1"></i>Lost Items
+                            </button>
+                            <button class="filter-btn" data-filter="found">
+                                <i class="fas fa-check-circle me-1"></i>Found Items
+                            </button>
+                            <button class="filter-btn" data-filter="active">
+                                <i class="fas fa-hourglass-half me-1"></i>Active
+                            </button>
+                            <button class="filter-btn" data-filter="resolved">
+                                <i class="fas fa-check me-1"></i>Resolved
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reports List -->
+    <div class="fade-in" id="reportsContainer">
+        <!-- Reports will be dynamically loaded here -->
+        <div class="text-center py-5" id="loadingState">
+            <div class="loading-spinner mb-3"></div>
+            <p class="text-gray-light">Loading your reports...</p>
+        </div>
+    </div>
+
+    <!-- Empty State Template (Hidden) -->
+    <div class="d-none" id="emptyStateTemplate">
+        <div class="card-custom">
+            <div class="card-body empty-state">
+                <i class="fas fa-inbox"></i>
+                <h4>No Reports Found</h4>
+                <p>You haven't submitted any reports yet. Start by reporting a lost or found item.</p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="/user/report-lost" class="btn-gradient">
+                        <i class="fas fa-exclamation-circle me-2"></i>Report Lost Item
+                    </a>
+                    <a href="/user/report-found" class="btn-outline-teal">
+                        <i class="fas fa-check-circle me-2"></i>Report Found Item
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Card Template (Hidden) -->
+    <div class="d-none" id="reportCardTemplate">
+        <div class="card-custom report-card mb-3" data-type="{type}" data-status="{status}">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <div class="d-flex align-items-start mb-2">
+                            <div class="me-3">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center"
+                                     style="width: 50px; height: 50px; background: {iconBg}; color: {iconColor};">
+                                    <i class="{icon}"></i>
+                                </div>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="d-flex align-items-center flex-wrap mb-1">
+                                    <h5 class="mb-0 me-2">{itemName}</h5>
+                                    <span class="badge-status badge-{statusClass}">{statusText}</span>
+                                    <span class="badge-teal ms-2">
+                                        <i class="fas fa-tag"></i>{category}
+                                    </span>
+                                </div>
+                                <p class="text-gray-light mb-2">{description}</p>
+                                <div class="d-flex flex-wrap gap-3">
+                                    <small class="text-teal">
+                                        <i class="fas fa-calendar me-1"></i>{date}
+                                    </small>
+                                    <small class="text-teal">
+                                        <i class="fas fa-map-marker-alt me-1"></i>{location}
+                                    </small>
+                                    <small class="text-teal" th:if="{reward}">
+                                        <i class="fas fa-gift me-1"></i>₱{reward}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-md-end">
+                        <div class="d-flex flex-column flex-md-row gap-2 justify-content-md-end">
+                            <button class="action-btn view" onclick="viewReport('{id}')">
+                                <i class="fas fa-eye"></i>View
+                            </button>
+                            <button class="action-btn edit" onclick="editReport('{id}')">
+                                <i class="fas fa-edit"></i>Edit
+                            </button>
+                            <button class="action-btn delete" onclick="deleteReport('{id}')">
+                                <i class="fas fa-trash"></i>Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <nav class="mt-4" id="paginationContainer">
+        <ul class="pagination pagination-custom justify-content-center">
+            <!-- Pagination will be dynamically loaded here -->
+        </ul>
+    </nav>
+</div>
+
+<!-- Footer -->
+<footer>
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <div class="d-flex align-items-center">
+                    <div class="rounded-circle bg-gradient d-flex align-items-center justify-content-center me-2"
+                         style="width: 36px; height: 36px; background: linear-gradient(135deg, #64ffda 0%, #57cbff 100%);">
+                        <i class="fas fa-search-location text-dark"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-0">UEP Lost & Found</h6>
+                        <p class="text-gray-light small mb-0">University of Eastern Philippines</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <p class="text-gray-light mb-0 small">&copy; 2025 UEP Lost & Found System</p>
+                <p class="text-gray-light small mb-0">Helping reunite lost items with their owners</p>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- View Report Modal -->
+<div class="modal fade modal-custom" id="viewReportModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-file-alt me-2"></i>Report Details</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="reportDetails">
+                <!-- Report details will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-outline-teal" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Close
+                </button>
+                <button type="button" class="btn-gradient" onclick="markAsResolved()">
+                    <i class="fas fa-check me-2"></i>Mark as Resolved
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade modal-custom" id="deleteConfirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-danger"><i class="fas fa-exclamation-triangle me-2"></i>Confirm Deletion</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete this report? This action cannot be undone.</p>
+                <p class="text-gray-light small">All data associated with this report will be permanently removed.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-outline-teal" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Cancel
+                </button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+                    <i class="fas fa-trash me-2"></i>Delete Report
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Sample data - In a real application, this would come from your backend
+    const sampleReports = [
+        {
+            id: 1,
+            type: 'lost',
+            itemName: 'Black iPhone 13',
+            category: 'ELECTRONICS',
+            description: 'Lost my iPhone 13 with a black case. Last seen in the library.',
+            date: '2025-01-15',
+            location: 'Library, 2nd Floor',
+            reward: 1000,
+            status: 'active',
+            image: null,
+            contactInfo: '09123456789, angel@uep.edu.ph'
+        },
+        {
+            id: 2,
+            type: 'found',
+            itemName: 'Blue Backpack',
+            category: 'BAGS',
+            description: 'Found a blue backpack near the cafeteria. Contains books and a calculator.',
+            date: '2025-01-14',
+            location: 'Cafeteria',
+            reward: null,
+            status: 'pending',
+            image: null,
+            contactInfo: 'Campus Security Office'
+        },
+        {
+            id: 3,
+            type: 'lost',
+            itemName: 'Student ID Card',
+            category: 'DOCUMENTS',
+            description: 'Lost my student ID card. Name: Angel, ID: 2023-00123.',
+            date: '2025-01-13',
+            location: 'Building A, Room 101',
+            reward: 500,
+            status: 'resolved',
+            image: null,
+            contactInfo: '09123456789'
+        },
+        {
+            id: 4,
+            type: 'found',
+            itemName: 'Wireless Earbuds',
+            category: 'ELECTRONICS',
+            description: 'Found white wireless earbuds in the gym.',
+            date: '2025-01-12',
+            location: 'University Gym',
+            reward: null,
+            status: 'active',
+            image: null,
+            contactInfo: '09123456790'
+        },
+        {
+            id: 5,
+            type: 'lost',
+            itemName: 'Calculus Textbook',
+            category: 'BOOKS',
+            description: 'Lost calculus textbook with yellow cover. Name written inside.',
+            date: '2025-01-11',
+            location: 'Math Building',
+            reward: 300,
+            status: 'closed',
+            image: null,
+            contactInfo: 'angel@uep.edu.ph'
+        }
+    ];
+
+    // DOM Elements
+    const reportsContainer = document.getElementById('reportsContainer');
+    const loadingState = document.getElementById('loadingState');
+    const emptyStateTemplate = document.getElementById('emptyStateTemplate');
+    const reportCardTemplate = document.getElementById('reportCardTemplate');
+    const paginationContainer = document.getElementById('paginationContainer');
+    const searchInput = document.getElementById('searchReports');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const viewReportModal = new bootstrap.Modal(document.getElementById('viewReportModal'));
+    const deleteConfirmModal = new bootstrap.Modal(document.getElementById('deleteConfirmModal'));
+
+    // State variables
+    let currentFilter = 'all';
+    let currentSearch = '';
+    let currentPage = 1;
+    const itemsPerPage = 5;
+    let currentReportId = null;
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+        loadReports();
+        setupEventListeners();
+        updateStatistics();
+
+        // Mobile menu toggle
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('mainContent');
+
+        mobileMenuBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            sidebar.classList.toggle('active');
+            mobileMenuBtn.innerHTML = sidebar.classList.contains('active')
+                ? '<i class="fas fa-times"></i>'
+                : '<i class="fas fa-bars"></i>';
+        });
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(event) {
+            if (window.innerWidth <= 992 &&
+                !sidebar.contains(event.target) &&
+                !mobileMenuBtn.contains(event.target) &&
+                sidebar.classList.contains('active')) {
+                sidebar.classList.remove('active');
+                mobileMenuBtn.innerHTML = '<i class="fas fa-bars"></i>';
+            }
+        });
+
+        // Close sidebar when window is resized to desktop
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 992 && sidebar.classList.contains('active')) {
+                sidebar.classList.remove('active');
+                mobileMenuBtn.innerHTML = '<i class="fas fa-bars"></i>';
+            }
+        });
+
+        // Handle logout form submission
+        document.getElementById('logoutForm')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (confirm('Are you sure you want to logout?')) {
+                this.submit();
+            }
+        });
+    });
+
+    // Setup event listeners
+    function setupEventListeners() {
+        // Search input
+        searchInput.addEventListener('input', function() {
+            currentSearch = this.value.toLowerCase();
+            currentPage = 1;
+            loadReports();
+        });
+
+        // Filter buttons
+        filterButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                filterButtons.forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+                currentFilter = this.dataset.filter;
+                currentPage = 1;
+                loadReports();
+            });
+        });
+
+        // Delete confirmation
+        document.getElementById('confirmDeleteBtn').addEventListener('click', function() {
+            deleteReportConfirm();
+        });
+    }
+
+    // Load reports with filtering and pagination
+    function loadReports() {
+        loadingState.style.display = 'block';
+        reportsContainer.innerHTML = '';
+        paginationContainer.innerHTML = '';
+
+        // Simulate API delay
+        setTimeout(() => {
+            // Filter reports
+            let filteredReports = sampleReports.filter(report => {
+                // Apply search filter
+                if (currentSearch) {
+                    const searchStr = currentSearch;
+                    return report.itemName.toLowerCase().includes(searchStr) ||
+                           report.category.toLowerCase().includes(searchStr) ||
+                           report.location.toLowerCase().includes(searchStr) ||
+                           report.description.toLowerCase().includes(searchStr);
+                }
+                return true;
+            }).filter(report => {
+                // Apply type filter
+                if (currentFilter === 'all') return true;
+                if (currentFilter === 'lost' || currentFilter === 'found') {
+                    return report.type === currentFilter;
+                }
+                if (currentFilter === 'active') return report.status === 'active';
+                if (currentFilter === 'resolved') return report.status === 'resolved';
+                return true;
+            });
+
+            // Calculate pagination
+            const totalPages = Math.ceil(filteredReports.length / itemsPerPage);
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const paginatedReports = filteredReports.slice(startIndex, endIndex);
+
+            // Display reports or empty state
+            if (paginatedReports.length === 0) {
+                const emptyState = emptyStateTemplate.cloneNode(true);
+                emptyState.classList.remove('d-none');
+                reportsContainer.appendChild(emptyState);
+            } else {
+                paginatedReports.forEach(report => {
+                    const reportCard = createReportCard(report);
+                    reportsContainer.appendChild(reportCard);
+                });
+            }
+
+            // Display pagination if needed
+            if (totalPages > 1) {
+                createPagination(totalPages);
+            }
+
+            loadingState.style.display = 'none';
+            updateStatistics();
+        }, 500);
+    }
+
+    // Create report card element
+    function createReportCard(report) {
+        const template = reportCardTemplate.cloneNode(true);
+        template.classList.remove('d-none');
+        const card = template.querySelector('.report-card');
+
+        // Set data attributes
+        card.dataset.type = report.type;
+        card.dataset.status = report.status;
+
+        // Determine icon and colors based on type and status
+        let icon, iconBg, iconColor, statusClass, statusText;
+
+        if (report.type === 'lost') {
+            icon = 'fas fa-exclamation-circle';
+            iconBg = 'rgba(255, 107, 107, 0.2)';
+            iconColor = 'var(--error-red)';
+        } else {
+            icon = 'fas fa-check-circle';
+            iconBg = 'rgba(100, 255, 218, 0.2)';
+            iconColor = 'var(--teal-primary)';
+        }
+
+        switch(report.status) {
+            case 'active':
+                statusClass = 'active';
+                statusText = 'Active';
+                break;
+            case 'pending':
+                statusClass = 'pending';
+                statusText = 'Pending';
+                break;
+            case 'resolved':
+                statusClass = 'resolved';
+                statusText = 'Resolved';
+                break;
+            case 'closed':
+                statusClass = 'closed';
+                statusText = 'Closed';
+                break;
+        }
+
+        // Update card class
+        card.classList.add(statusClass);
+
+        // Replace template variables
+        const html = card.innerHTML
+            .replace(/{id}/g, report.id)
+            .replace(/{type}/g, report.type)
+            .replace(/{status}/g, report.status)
+            .replace(/{itemName}/g, report.itemName)
+            .replace(/{category}/g, report.category)
+            .replace(/{description}/g, report.description)
+            .replace(/{date}/g, formatDate(report.date))
+            .replace(/{location}/g, report.location)
+            .replace(/{reward}/g, report.reward ? report.reward : '')
+            .replace(/{icon}/g, icon)
+            .replace(/{iconBg}/g, iconBg)
+            .replace(/{iconColor}/g, iconColor)
+            .replace(/{statusClass}/g, statusClass)
+            .replace(/{statusText}/g, statusText);
+
+        card.innerHTML = html;
+        return template;
+    }
+
+    // Create pagination
+    function createPagination(totalPages) {
+        const pagination = paginationContainer.querySelector('.pagination');
+        pagination.innerHTML = '';
+
+        // Previous button
+        const prevLi = document.createElement('li');
+        prevLi.className = `page-item ${currentPage === 1 ? 'disabled' : ''}`;
+        prevLi.innerHTML = `
+            <a class="page-link" href="#" aria-label="Previous" ${currentPage === 1 ? 'tabindex="-1"' : ''}>
+                <span aria-hidden="true">&laquo;</span>
+            </a>
+        `;
+        if (currentPage > 1) {
+            prevLi.querySelector('.page-link').addEventListener('click', (e) => {
+                e.preventDefault();
+                currentPage--;
+                loadReports();
+            });
+        }
+        pagination.appendChild(prevLi);
+
+        // Page numbers
+        for (let i = 1; i <= totalPages; i++) {
+            const li = document.createElement('li');
+            li.className = `page-item ${i === currentPage ? 'active' : ''}`;
+            li.innerHTML = `<a class="page-link" href="#">${i}</a>`;
+
+            li.querySelector('.page-link').addEventListener('click', (e) => {
+                e.preventDefault();
+                currentPage = i;
+                loadReports();
+            });
+
+            pagination.appendChild(li);
+        }
+
+        // Next button
+        const nextLi = document.createElement('li');
+        nextLi.className = `page-item ${currentPage === totalPages ? 'disabled' : ''}`;
+        nextLi.innerHTML = `
+            <a class="page-link" href="#" aria-label="Next" ${currentPage === totalPages ? 'tabindex="-1"' : ''}>
+                <span aria-hidden="true">&raquo;</span>
+            </a>
+        `;
+        if (currentPage < totalPages) {
+            nextLi.querySelector('.page-link').addEventListener('click', (e) => {
+                e.preventDefault();
+                currentPage++;
+                loadReports();
+            });
+        }
+        pagination.appendChild(nextLi);
+    }
+
+    // Update statistics
+    function updateStatistics() {
+        const total = sampleReports.length;
+        const active = sampleReports.filter(r => r.status === 'active').length;
+        const resolved = sampleReports.filter(r => r.status === 'resolved').length;
+        const recoveryRate = total > 0 ? Math.round((resolved / total) * 100) : 0;
+
+        document.getElementById('totalReports').textContent = total;
+        document.getElementById('activeReports').textContent = active;
+        document.getElementById('resolvedReports').textContent = resolved;
+        document.getElementById('recoveryRate').textContent = `${recoveryRate}%`;
+    }
+
+    // View report details
+    function viewReport(id) {
+        const report = sampleReports.find(r => r.id === parseInt(id));
+        if (!report) return;
+
+        const modalBody = document.getElementById('reportDetails');
+        modalBody.innerHTML = `
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="mb-4">
+                        <h6 class="text-teal mb-2"><i class="fas fa-cube me-2"></i>Item Information</h6>
+                        <div class="card-custom p-3">
+                            <div class="d-flex align-items-start mb-3">
+                                <div class="me-3">
+                                    <div class="rounded-circle d-flex align-items-center justify-content-center"
+                                         style="width: 60px; height: 60px; background: ${report.type === 'lost' ? 'rgba(255, 107, 107, 0.2)' : 'rgba(100, 255, 218, 0.2)'};
+                                                color: ${report.type === 'lost' ? 'var(--error-red)' : 'var(--teal-primary)'};">
+                                        <i class="${report.type === 'lost' ? 'fas fa-exclamation-circle' : 'fas fa-check-circle'} fa-2x"></i>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h5 class="mb-1">${report.itemName}</h5>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <span class="badge-teal">
+                                            <i class="fas fa-tag"></i>${report.category}
+                                        </span>
+                                        <span class="badge-status badge-${report.status === 'active' ? 'active' : report.status === 'resolved' ? 'resolved' : report.status === 'pending' ? 'pending' : 'closed'}">
+                                            ${report.status === 'active' ? 'Active' : report.status === 'resolved' ? 'Resolved' : report.status === 'pending' ? 'Pending' : 'Closed'}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Description</label>
+                                <p class="text-gray-light">${report.description}</p>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label class="form-label">Date Reported</label>
+                                    <p class="text-gray-light">${formatDate(report.date)}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Location</label>
+                                    <p class="text-gray-light">${report.location}</p>
+                                </div>
+                            </div>
+
+                            ${report.reward ? `
+                            <div class="mb-3">
+                                <label class="form-label">Reward Offered</label>
+                                <p class="text-teal fw-bold">₱${report.reward}</p>
+                            </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="mb-4">
+                        <h6 class="text-teal mb-2"><i class="fas fa-user me-2"></i>Contact Information</h6>
+                        <div class="card-custom p-3">
+                            <p class="text-gray-light">${report.contactInfo}</p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h6 class="text-teal mb-2"><i class="fas fa-info-circle me-2"></i>Report Details</h6>
+                        <div class="card-custom p-3">
+                            <div class="mb-2">
+                                <small class="text-gray-light d-block">Report ID:</small>
+                                <strong>#${String(report.id).padStart(5, '0')}</strong>
+                            </div>
+                            <div class="mb-2">
+                                <small class="text-gray-light d-block">Type:</small>
+                                <strong>${report.type === 'lost' ? 'Lost Item' : 'Found Item'}</strong>
+                            </div>
+                            <div>
+                                <small class="text-gray-light d-block">Status:</small>
+                                <span class="badge-status badge-${report.status === 'active' ? 'active' : report.status === 'resolved' ? 'resolved' : report.status === 'pending' ? 'pending' : 'closed'}">
+                                    ${report.status === 'active' ? 'Active' : report.status === 'resolved' ? 'Resolved' : report.status === 'pending' ? 'Pending' : 'Closed'}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            ${report.image ? `
+            <div class="mt-4">
+                <h6 class="text-teal mb-2"><i class="fas fa-image me-2"></i>Item Image</h6>
+                <div class="card-custom p-3">
+                    <img src="${report.image}" alt="${report.itemName}" class="img-fluid rounded" style="max-height: 300px;">
+                </div>
+            </div>
+            ` : ''}
+        `;
+
+        currentReportId = id;
+        viewReportModal.show();
+    }
+
+    // Edit report
+    function editReport(id) {
+        showToast('Edit functionality would open the edit form for report #' + id, 'info');
+        // In a real application, this would redirect to the edit page
+        // window.location.href = `/user/edit-report/${id}`;
+    }
+
+    // Delete report
+    function deleteReport(id) {
+        currentReportId = id;
+        deleteConfirmModal.show();
+    }
+
+    // Confirm delete
+    function deleteReportConfirm() {
+        if (!currentReportId) return;
+
+        // In a real application, this would make an API call to delete the report
+        // For now, we'll just simulate it
+        const index = sampleReports.findIndex(r => r.id === parseInt(currentReportId));
+        if (index !== -1) {
+            sampleReports.splice(index, 1);
+            showToast('Report deleted successfully', 'success');
+            deleteConfirmModal.hide();
+            loadReports();
+        }
+    }
+
+    // Mark as resolved
+    function markAsResolved() {
+        if (!currentReportId) return;
+
+        const report = sampleReports.find(r => r.id === parseInt(currentReportId));
+        if (report) {
+            report.status = 'resolved';
+            showToast('Report marked as resolved', 'success');
+            viewReportModal.hide();
+            loadReports();
+        }
+    }
+
+    // Utility functions
+    function formatDate(dateString) {
+        const options = { year: 'numeric', month: 'short', day: 'numeric' };
+        return new Date(dateString).toLocaleDateString('en-US', options);
+    }
+
+    function showToast(message, type = 'info') {
+        // Create toast container if it doesn't exist
+        let toastContainer = document.getElementById('toastContainer');
+        if (!toastContainer) {
+            toastContainer = document.createElement('div');
+            toastContainer.id = 'toastContainer';
+            toastContainer.style.position = 'fixed';
+            toastContainer.style.top = '20px';
+            toastContainer.style.right = '20px';
+            toastContainer.style.zIndex = '9999';
+            document.body.appendChild(toastContainer);
+        }
+
+        // Create toast
+        const toast = document.createElement('div');
+        toast.className = 'toast-alert';
+        toast.style.cssText = `
+            background: ${type === 'success' ? 'rgba(32, 201, 151, 0.9)' :
+                          type === 'error' ? 'rgba(255, 107, 107, 0.9)' :
+                          type === 'info' ? 'rgba(255, 169, 77, 0.9)' :
+                          'rgba(87, 203, 255, 0.9)'};
+            color: ${type === 'info' ? 'var(--navy-dark)' : 'white'};
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            backdrop-filter: blur(10px);
+            border: 1px solid ${type === 'success' ? '#20c997' :
+                              type === 'error' ? '#ff6b6b' :
+                              type === 'info' ? '#ffa94d' : '#57cbff'};
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            max-width: 300px;
+        `;
+
+        const icon = type === 'success' ? 'fa-check-circle' :
+                     type === 'error' ? 'fa-exclamation-circle' :
+                     type === 'info' ? 'fa-info-circle' : 'fa-info-circle';
+
+        toast.innerHTML = `
+            <div class="d-flex align-items-center">
+                <i class="fas ${icon} me-2"></i>
+                <span>${message}</span>
+            </div>
+        `;
+
+        toastContainer.appendChild(toast);
+
+        // Remove after 3 seconds
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transition = 'opacity 0.3s ease';
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.parentNode.removeChild(toast);
+                }
+                if (toastContainer.children.length === 0) {
+                    document.body.removeChild(toastContainer);
+                }
+            }, 300);
+        }, 3000);
+    }
+</script>
+</body>
+</html>

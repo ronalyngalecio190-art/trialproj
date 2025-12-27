@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Found Item - UEP Lost & Found</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --navy-dark: #0a192f;
+            --navy-medium: #112240;
+            --navy-light: #233554;
+            --teal-primary: #64ffda;
+            --teal-light: #88ffdb;
+            --blue-light: #57cbff;
+            --white: #e6f1ff;
+            --gray-light: #a8b2d1;
+            --gray-dark: #495670;
+            --success-green: #20c997;
+            --warning-orange: #ffa94d;
+            --error-red: #ff6b6b;
+            --info-blue: #57cbff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-medium) 100%);
+            color: var(--white);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(10, 25, 47, 0.5);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, var(--teal-primary) 0%, var(--blue-light) 100%);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, var(--teal-light) 0%, var(--blue-light) 100%);
+        }
+
+        .navbar-custom {
+            background: rgba(10, 25, 47, 0.95) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(100, 255, 218, 0.1);
+            padding: 0.8rem 0;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1050;
+        }
+
+        .sidebar {
+            background: rgba(17, 34, 64, 0.9);
+            border-right: 1px solid rgba(100, 255, 218, 0.1);
+            min-height: calc(100vh - 70px);
+            position: fixed;
+            width: 250px;
+            left: 0;
+            top: 70px;
+            z-index: 100;
+            transition: all 0.3s ease;
+            overflow-y: auto;
+            height: calc(100vh - 70px);
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 2rem;
+            padding-top: calc(70px + 2rem);
+            transition: all 0.3s ease;
+            min-height: 100vh;
+        }
+
+        @media (max-width: 992px) {
+            .sidebar {
+                left: -250px;
+            }
+            .main-content {
+                margin-left: 0;
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+            .sidebar.active {
+                left: 0;
+            }
+        }
+
+        .sidebar-item {
+            padding: 1rem 1.5rem;
+            color: var(--gray-light);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            border-left: 3px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .sidebar-item:hover, .sidebar-item.active {
+            background: rgba(100, 255, 218, 0.1);
+            color: var(--teal-primary);
+            border-left-color: var(--teal-primary);
+        }
+
+        .sidebar-item i {
+            width: 24px;
+            margin-right: 12px;
+            font-size: 1.1rem;
+        }
+
+        .card-custom {
+            background: rgba(17, 34, 64, 0.9);
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .card-custom:hover {
+            transform: translateY(-5px);
+            border-color: var(--teal-primary);
+            box-shadow: 0 12px 40px rgba(100, 255, 218, 0.15);
+        }
+
+        .btn-gradient {
+            background: linear-gradient(135deg, var(--teal-primary) 0%, var(--blue-light) 100%);
+            border: none;
+            color: var(--navy-dark);
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(100, 255, 218, 0.3);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+
+        .btn-gradient:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(100, 255, 218, 0.4);
+            color: var(--navy-dark);
+        }
+
+        .btn-outline-teal {
+            border: 2px solid var(--teal-primary);
+            color: var(--teal-primary);
+            background: transparent;
+            border-radius: 50px;
+            padding: 0.75rem 1.5rem;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+
+        .btn-outline-teal:hover {
+            background: var(--teal-primary);
+            color: var(--navy-dark);
+            transform: translateY(-3px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success-green) 0%, #1cd6a9 100%);
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(32, 201, 151, 0.3);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(32, 201, 151, 0.4);
+            color: white;
+        }
+
+        .form-control-custom, .form-select-custom {
+            background: rgba(35, 53, 84, 0.7);
+            border: 1px solid var(--gray-dark);
+            color: var(--white);
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control-custom:focus, .form-select-custom:focus {
+            background: rgba(35, 53, 84, 0.9);
+            border-color: var(--teal-primary);
+            color: var(--white);
+            box-shadow: 0 0 0 0.25rem rgba(100, 255, 218, 0.25);
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--teal-primary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .form-label::after {
+            content: " *";
+            color: var(--error-red);
+            margin-left: 4px;
+            font-weight: bold;
+        }
+
+        .form-label.optional::after {
+            content: " (Optional)";
+            color: var(--gray-light);
+            font-weight: normal;
+        }
+
+        .form-text {
+            color: var(--gray-light);
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+        }
+
+        .required-field::after {
+            content: " *";
+            color: var(--error-red);
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, rgba(100, 255, 218, 0.1) 0%, rgba(87, 203, 255, 0.1) 100%);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid rgba(100, 255, 218, 0.2);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(135deg, var(--teal-primary) 0%, var(--blue-light) 100%);
+            opacity: 0.1;
+            border-radius: 50%;
+            transform: translate(50px, -50px);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: transparent;
+            border: none;
+            color: var(--teal-primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        @media (max-width: 992px) {
+            .mobile-menu-btn {
+                display: block;
+            }
+            .main-content {
+                padding: 1rem;
+                padding-top: calc(70px + 1rem);
+            }
+        }
+
+        .user-dropdown {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .user-dropdown:hover {
+            background: rgba(100, 255, 218, 0.1);
+            border-radius: 10px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--teal-primary) 0%, var(--blue-light) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--navy-dark);
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .dropdown-menu-custom {
+            background: var(--navy-medium);
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .dropdown-item-custom {
+            color: var(--white);
+            padding: 0.75rem 1.25rem;
+            border-radius: 8px;
+            margin: 0.25rem 0.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .dropdown-item-custom:hover {
+            background: rgba(100, 255, 218, 0.1);
+            color: var(--teal-primary);
+            transform: translateX(5px);
+        }
+
+        .form-check-input {
+            background-color: rgba(35, 53, 84, 0.7);
+            border: 1px solid var(--gray-dark);
+            width: 1.2em;
+            height: 1.2em;
+        }
+
+        .form-check-input:checked {
+            background-color: var(--teal-primary);
+            border-color: var(--teal-primary);
+        }
+
+        .form-check-label {
+            color: var(--gray-light);
+            margin-left: 0.5rem;
+        }
+
+        .file-input-container {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input-container input[type="file"] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-input-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            border: 2px dashed var(--gray-dark);
+            border-radius: 10px;
+            background: rgba(35, 53, 84, 0.3);
+            color: var(--gray-light);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .file-input-label:hover {
+            border-color: var(--teal-primary);
+            background: rgba(100, 255, 218, 0.05);
+        }
+
+        .file-input-label i {
+            font-size: 1.5rem;
+            margin-right: 10px;
+        }
+
+        .notes-card {
+            border-top: 4px solid var(--warning-orange);
+        }
+
+        .notes-card .card-header {
+            background: linear-gradient(90deg, var(--warning-orange) 0%, #ffa94d 100%);
+        }
+
+        .notes-card ul {
+            padding-left: 20px;
+            margin-bottom: 0;
+        }
+
+        .notes-card li {
+            margin-bottom: 10px;
+            padding-left: 10px;
+            color: var(--gray-light);
+        }
+
+        .notes-card li:last-child {
+            margin-bottom: 0;
+        }
+
+        .notes-card li:before {
+            content: "•";
+            color: var(--warning-orange);
+            font-weight: bold;
+            display: inline-block;
+            width: 1em;
+            margin-left: -1em;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        footer {
+            background: rgba(10, 25, 47, 0.9);
+            border-top: 1px solid rgba(100, 255, 218, 0.1);
+            padding: 2rem 0;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .page-header {
+                padding: 1.5rem;
+            }
+            .btn-gradient, .btn-outline-teal, .btn-success {
+                padding: 0.6rem 1.2rem;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
+    <div class="container-fluid">
+        <button class="mobile-menu-btn" id="mobileMenuBtn">
+            <i class="fas fa-bars"></i>
+        </button>
+        <a class="navbar-brand ms-3" href="/">
+            <div class="d-flex align-items-center">
+                <div class="rounded-circle bg-gradient d-flex align-items-center justify-content-center me-2"
+                     style="width: 36px; height: 36px; background: linear-gradient(135deg, #64ffda 0%, #57cbff 100%);">
+                    <i class="fas fa-search-location text-dark"></i>
+                </div>
+                <span class="fw-bold">UEP Lost & Found</span>
+            </div>
+        </a>
+
+        <div class="navbar-nav ms-auto me-3">
+            <div class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle d-flex align-items-center user-dropdown" href="#" id="userDropdown"
+                   role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="d-flex flex-column">
+                        <span class="fw-bold" th:text="${user.firstName} + ' ' + ${user.lastName}">Angel</span>
+                        <small class="text-gray-light" th:text="${user.role}">STUDENT</small>
+                    </div>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end dropdown-menu-custom" aria-labelledby="userDropdown">
+                    <li>
+                        <a class="dropdown-item dropdown-item-custom" href="/user/profile">
+                            <i class="fas fa-user-edit me-2"></i>Edit Profile
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item dropdown-item-custom" href="/user/my-reports">
+                            <i class="fas fa-file-alt me-2"></i>My Reports
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item dropdown-item-custom" href="/user/notifications">
+                            <i class="fas fa-bell me-2"></i>Notifications
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item dropdown-item-custom" href="/user/settings">
+                            <i class="fas fa-cog me-2"></i>Settings
+                        </a>
+                    </li>
+                    <li><hr class="dropdown-divider" style="border-color: rgba(100, 255, 218, 0.1);"></li>
+                    <li>
+                        <form th:action="@{/logout}" method="post" id="logoutForm">
+                            <button type="submit" class="dropdown-item dropdown-item-custom text-danger w-100 text-start">
+                                <i class="fas fa-sign-out-alt me-2"></i>Logout
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+    <div class="p-3">
+        <h6 class="text-gray-light mb-3 px-3">MAIN MENU</h6>
+        <a href="/user/dashboard" class="sidebar-item">
+            <i class="fas fa-home"></i>
+            <span>Dashboard</span>
+        </a>
+        <a href="/user/report-lost" class="sidebar-item">
+            <i class="fas fa-exclamation-circle"></i>
+            <span>Report Lost Item</span>
+        </a>
+        <a href="/user/report-found" class="sidebar-item active">
+            <i class="fas fa-check-circle"></i>
+            <span>Report Found Item</span>
+        </a>
+        <a href="/user/search" class="sidebar-item">
+            <i class="fas fa-search"></i>
+            <span>Search Items</span>
+        </a>
+        <a href="/user/my-reports" class="sidebar-item">
+            <i class="fas fa-history"></i>
+            <span>My Reports</span>
+        </a>
+
+        <h6 class="text-gray-light mb-3 px-3 mt-4">MANAGE</h6>
+        <a href="/user/notifications" class="sidebar-item">
+            <i class="fas fa-bell"></i>
+            <span>Notifications</span>
+        </a>
+        <a href="/user/settings" class="sidebar-item">
+            <i class="fas fa-cog"></i>
+            <span>Settings</span>
+        </a>
+        <a href="/user/help" class="sidebar-item">
+            <i class="fas fa-question-circle"></i>
+            <span>Help & Support</span>
+        </a>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="main-content" id="mainContent">
+    <!-- Page Header -->
+    <div class="page-header fade-in">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="mb-2"><i class="fas fa-check-circle me-2"></i>Report Found Item</h1>
+                <p class="text-gray-light mb-0">Found something on campus? Help return it to its rightful owner by reporting it here.</p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <a href="/user/dashboard" class="btn-outline-teal">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Found Item Form -->
+    <div class="row fade-in">
+        <div class="col-lg-8">
+            <div class="card-custom mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Item Details</h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/user/report-found}" method="post" enctype="multipart/form-data" id="foundItemForm">
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-3">
+                                <label for="itemName" class="form-label">Item Name</label>
+                                <input type="text" class="form-control form-control-custom" id="itemName" name="itemName"
+                                       placeholder="e.g., Black iPhone 13, Blue Backpack" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="category" class="form-label">Category</label>
+                                <select class="form-select form-select-custom" id="category" name="category" required>
+                                    <option value="">Select Category</option>
+                                    <option value="ELECTRONICS">Electronics</option>
+                                    <option value="DOCUMENTS">Documents</option>
+                                    <option value="ACCESSORIES">Accessories</option>
+                                    <option value="CLOTHING">Clothing</option>
+                                    <option value="BAGS">Bags & Wallets</option>
+                                    <option value="KEYS">Keys</option>
+                                    <option value="JEWELRY">Jewelry</option>
+                                    <option value="BOOKS">Books & Notes</option>
+                                    <option value="OTHER">Other</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea class="form-control form-control-custom" id="description" name="description"
+                                      rows="3" required
+                                      placeholder="Describe the item in detail (color, brand, size, distinguishing features, contents, etc.)"></textarea>
+                            <div class="form-text">Be as detailed as possible to help identify the rightful owner.</div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-3">
+                                <label for="foundDate" class="form-label">Date Found</label>
+                                <input type="date" class="form-control form-control-custom" id="foundDate" name="foundDate" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="foundLocation" class="form-label">Location Found</label>
+                                <input type="text" class="form-control form-control-custom" id="foundLocation" name="foundLocation" required
+                                       placeholder="e.g., Library, Cafeteria, Building A, Room 101">
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="currentLocation" class="form-label">Current Location</label>
+                            <input type="text" class="form-control form-control-custom" id="currentLocation" name="currentLocation" required
+                                   placeholder="Where is the item currently kept? (e.g., Security Office, Room 201, My Possession)">
+                            <div class="form-text">This helps the owner know where to retrieve the item.</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="contactInfo" class="form-label">Your Contact Information</label>
+                            <textarea class="form-control form-control-custom" id="contactInfo" name="contactInfo" rows="2" required
+                                      placeholder="How should the owner contact you? (Phone, Email, Room Number)"></textarea>
+                            <div class="form-text">This information will only be shared with verified owners.</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="image" class="form-label optional">Item Image</label>
+                            <div class="file-input-container">
+                                <input type="file" class="form-control" id="image" name="image" accept="image/*" onchange="previewImage(event)">
+                                <label for="image" class="file-input-label">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <span>Upload a clear photo of the found item (max 5MB)</span>
+                                </label>
+                            </div>
+                            <div class="form-text">Recommended: A clear photo helps owners identify their item.</div>
+                            <div id="imagePreview" class="mt-3 d-none">
+                                <img id="preview" class="img-fluid rounded" style="max-height: 200px; object-fit: cover;" alt="Image Preview">
+                                <button type="button" class="btn btn-sm btn-outline-danger mt-2" onclick="removeImage()">
+                                    <i class="fas fa-times me-1"></i>Remove Image
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="terms" required>
+                                <label class="form-check-label" for="terms">
+                                    I confirm that I have found this item and will keep it safe until claimed
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <button type="reset" class="btn-outline-teal" onclick="resetForm()">
+                                <i class="fas fa-eraser me-2"></i>Clear Form
+                            </button>
+                            <button type="submit" class="btn-success">
+                                <i class="fas fa-paper-plane me-2"></i>Submit Found Item Report
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Important Notes -->
+        <div class="col-lg-4">
+            <div class="card-custom mb-4 notes-card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Important Notes</h5>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>Keep found items in a safe place until claimed</li>
+                        <li>For valuable items, consider turning them in to campus security</li>
+                        <li>Do not share personal contact information publicly</li>
+                        <li>Verify ownership before returning items (ask for identification)</li>
+                        <li>For items containing sensitive information, contact authorities immediately</li>
+                        <li>You will be notified when someone claims your found item</li>
+                        <li>Always meet in public, secure locations when returning items</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Quick Tips -->
+            <div class="card-custom">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-lightbulb me-2"></i>Quick Tips</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-start mb-3">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center me-3"
+                             style="width: 36px; height: 36px; background: rgba(100, 255, 218, 0.2); color: var(--teal-primary);">
+                            <i class="fas fa-camera"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-1">Take Clear Photos</h6>
+                            <p class="text-gray-light small mb-0">Multiple angles help with identification</p>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start mb-3">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center me-3"
+                             style="width: 36px; height: 36px; background: rgba(87, 203, 255, 0.2); color: var(--blue-light);">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-1">Be Specific</h6>
+                            <p class="text-gray-light small mb-0">Exact locations increase chances of return</p>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center me-3"
+                             style="width: 36px; height: 36px; background: rgba(32, 201, 151, 0.2); color: var(--success-green);">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-1">Verify Ownership</h6>
+                            <p class="text-gray-light small mb-0">Always ask for proof before handing over items</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer>
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <div class="d-flex align-items-center">
+                    <div class="rounded-circle bg-gradient d-flex align-items-center justify-content-center me-2"
+                         style="width: 36px; height: 36px; background: linear-gradient(135deg, #64ffda 0%, #57cbff 100%);">
+                        <i class="fas fa-search-location text-dark"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-0">UEP Lost & Found</h6>
+                        <p class="text-gray-light small mb-0">University of Eastern Philippines</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <p class="text-gray-light mb-0 small">&copy; 2024 UEP Lost & Found System</p>
+                <p class="text-gray-light small mb-0">Helping return lost items since 2024</p>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Mobile menu toggle
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const sidebar = document.getElementById('sidebar');
+    const mainContent = document.getElementById('mainContent');
+
+    mobileMenuBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        sidebar.classList.toggle('active');
+        mobileMenuBtn.innerHTML = sidebar.classList.contains('active')
+            ? '<i class="fas fa-times"></i>'
+            : '<i class="fas fa-bars"></i>';
+    });
+
+    // Close sidebar when clicking outside on mobile
+    document.addEventListener('click', function(event) {
+        if (window.innerWidth <= 992 &&
+            !sidebar.contains(event.target) &&
+            !mobileMenuBtn.contains(event.target) &&
+            sidebar.classList.contains('active')) {
+            sidebar.classList.remove('active');
+            mobileMenuBtn.innerHTML = '<i class="fas fa-bars"></i>';
+        }
+    });
+
+    // Close sidebar when window is resized to desktop
+    window.addEventListener('resize', function() {
+        if (window.innerWidth > 992 && sidebar.classList.contains('active')) {
+            sidebar.classList.remove('active');
+            mobileMenuBtn.innerHTML = '<i class="fas fa-bars"></i>';
+        }
+    });
+
+    // Set today's date as max for found date and default value
+    document.getElementById('foundDate').max = new Date().toISOString().split('T')[0];
+    document.getElementById('foundDate').value = new Date().toISOString().split('T')[0];
+
+    // Image preview functionality
+    function previewImage(event) {
+        const input = event.target;
+        const preview = document.getElementById('preview');
+        const previewContainer = document.getElementById('imagePreview');
+
+        if (input.files && input.files[0]) {
+            const file = input.files[0];
+
+            // Check file size (max 5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('File size must be less than 5MB');
+                input.value = '';
+                return;
+            }
+
+            // Check file type
+            if (!file.type.match('image.*')) {
+                alert('Please select an image file');
+                input.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                preview.src = e.target.result;
+                previewContainer.classList.remove('d-none');
+            }
+
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function removeImage() {
+        const input = document.getElementById('image');
+        const previewContainer = document.getElementById('imagePreview');
+
+        input.value = '';
+        previewContainer.classList.add('d-none');
+    }
+
+    // Form reset functionality
+    function resetForm() {
+        document.getElementById('foundItemForm').reset();
+        document.getElementById('foundDate').value = new Date().toISOString().split('T')[0];
+        removeImage();
+
+        // Show confirmation
+        showToast('Form cleared successfully', 'info');
+    }
+
+    // Form submission validation
+    document.getElementById('foundItemForm').addEventListener('submit', function(e) {
+        // Validate required fields
+        const requiredFields = ['itemName', 'category', 'description', 'foundDate', 'foundLocation', 'currentLocation', 'contactInfo'];
+        let isValid = true;
+
+        requiredFields.forEach(fieldId => {
+            const field = document.getElementById(fieldId);
+            if (!field.value.trim()) {
+                field.classList.add('is-invalid');
+                isValid = false;
+            } else {
+                field.classList.remove('is-invalid');
+            }
+        });
+
+        // Validate terms checkbox
+        const terms = document.getElementById('terms');
+        if (!terms.checked) {
+            terms.classList.add('is-invalid');
+            isValid = false;
+        } else {
+            terms.classList.remove('is-invalid');
+        }
+
+        if (!isValid) {
+            e.preventDefault();
+            showToast('Please fill in all required fields', 'error');
+
+            // Scroll to first invalid field
+            const firstInvalid = document.querySelector('.is-invalid');
+            if (firstInvalid) {
+                firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        } else {
+            // Show loading state
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Submitting...';
+            submitBtn.disabled = true;
+
+            // Simulate processing
+            setTimeout(() => {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+                showToast('Found item reported successfully!', 'success');
+            }, 2000);
+        }
+    });
+
+    // Toast notification function
+    function showToast(message, type = 'info') {
+        // Create toast container if it doesn't exist
+        let toastContainer = document.getElementById('toastContainer');
+        if (!toastContainer) {
+            toastContainer = document.createElement('div');
+            toastContainer.id = 'toastContainer';
+            toastContainer.style.position = 'fixed';
+            toastContainer.style.top = '20px';
+            toastContainer.style.right = '20px';
+            toastContainer.style.zIndex = '9999';
+            document.body.appendChild(toastContainer);
+        }
+
+        // Create toast
+        const toast = document.createElement('div');
+        toast.className = 'toast-alert';
+        toast.style.cssText = `
+            background: ${type === 'success' ? 'rgba(32, 201, 151, 0.9)' :
+                          type === 'error' ? 'rgba(255, 107, 107, 0.9)' :
+                          'rgba(87, 203, 255, 0.9)'};
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            backdrop-filter: blur(10px);
+            border: 1px solid ${type === 'success' ? '#20c997' :
+                              type === 'error' ? '#ff6b6b' : '#57cbff'};
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            max-width: 300px;
+        `;
+
+        const icon = type === 'success' ? 'fa-check-circle' :
+                     type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle';
+
+        toast.innerHTML = `
+            <div class="d-flex align-items-center">
+                <i class="fas ${icon} me-2"></i>
+                <span>${message}</span>
+            </div>
+        `;
+
+        toastContainer.appendChild(toast);
+
+        // Animate in
+        setTimeout(() => {
+            toast.style.transform = 'translateX(0)';
+        }, 10);
+
+        // Remove after 3 seconds
+        setTimeout(() => {
+            toast.style.transform = 'translateX(100%)';
+            setTimeout(() => {
+                toastContainer.removeChild(toast);
+                if (toastContainer.children.length === 0) {
+                    document.body.removeChild(toastContainer);
+                }
+            }, 300);
+        }, 3000);
+    }
+
+    // Add focus effects to form controls
+    document.querySelectorAll('.form-control-custom, .form-select-custom').forEach(control => {
+        control.addEventListener('focus', function() {
+            this.parentElement.classList.add('focused');
+        });
+
+        control.addEventListener('blur', function() {
+            this.parentElement.classList.remove('focused');
+        });
+    });
+
+    // Smooth scroll to top when clicking on logo
+    document.querySelector('.navbar-brand').addEventListener('click', function(e) {
+        e.preventDefault();
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+    });
+
+    // Handle logout form submission
+    document.getElementById('logoutForm')?.addEventListener('submit', function(e) {
+        e.preventDefault();
+        if (confirm('Are you sure you want to logout?')) {
+            this.submit();
+        }
+    });
+</script>
+</body>
+</html>

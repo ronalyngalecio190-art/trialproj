@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} ? ${pageTitle} + ' - ' : ''">UEP Lost & Found System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .navbar-brand { font-weight: bold; }
+        .sidebar { min-height: calc(100vh - 56px); }
+        .notification-badge { position: absolute; top: 0; right: 0; }
+        .item-card { transition: transform 0.2s; }
+        .item-card:hover { transform: translateY(-5px); }
+        .urgent { border-left: 5px solid #dc3545; }
+        .approved { border-left: 5px solid #28a745; }
+        .pending { border-left: 5px solid #ffc107; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            <i class="fas fa-search-location"></i> UEP Lost & Found Hub
+        </a>
+        <div class="navbar-nav ms-auto">
+            <div th:if="${user} != null" class="d-flex align-items-center">
+                <span class="text-light me-3">Welcome, [[${user.firstName}]]</span>
+                <a th:href="@{/logout}" class="btn btn-outline-light btn-sm">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid">
+    <div class="row">
+        <nav th:if="${user} != null and ${user.role.name()} == 'ADMIN'" class="col-md-2 d-md-block bg-light sidebar">
+            <div class="position-sticky pt-3">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/admin/dashboard">
+                            <i class="fas fa-tachometer-alt"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/items/pending">
+                            <i class="fas fa-clock"></i> Pending Items
+                            <span th:if="${pendingCount}" class="badge bg-danger rounded-pill">[[${pendingCount}]]</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/users">
+                            <i class="fas fa-users"></i> Manage Users
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/statistics">
+                            <i class="fas fa-chart-bar"></i> Statistics
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/reports">
+                            <i class="fas fa-file-alt"></i> Reports
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <nav th:if="${user} != null and ${user.role.name()} != 'ADMIN'" class="col-md-2 d-md-block bg-light sidebar">
+            <div class="position-sticky pt-3">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/user/dashboard">
+                            <i class="fas fa-tachometer-alt"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/user/report-lost">
+                            <i class="fas fa-exclamation-circle"></i> Report Lost Item
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/user/report-found">
+                            <i class="fas fa-check-circle"></i> Report Found Item
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#searchModal" data-bs-toggle="modal">
+                            <i class="fas fa-search"></i> Search Items
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/user/notifications">
+                            <i class="fas fa-bell"></i> Notifications
+                            <span th:if="${unreadCount > 0}" class="badge bg-danger rounded-pill">[[${unreadCount}]]</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <main th:class="${user} != null ? 'col-md-10 ms-sm-auto col-lg-10 px-md-4' : 'col-12'" class="py-4">
+            <div th:insert="${content}"></div>
+        </main>
+    </div>
+</div>
+
+<!-- Search Modal -->
+<div class="modal fade" id="searchModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Search Lost & Found Items</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form th:action="@{/user/search}" method="get">
+                    <div class="mb-3">
+                        <input type="text" class="form-control" name="keyword"
+                               placeholder="Enter item name, description, or category..." required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Auto-dismiss alerts
+    setTimeout(function() {
+        document.querySelectorAll('.alert').forEach(function(alert) {
+            new bootstrap.Alert(alert).close();
+        });
+    }, 5000);
+</script>
+</body>
+</html>

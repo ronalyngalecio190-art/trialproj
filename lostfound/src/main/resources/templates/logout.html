@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logout - UEP Lost & Found</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --navy-dark: #0a192f;
+            --navy-medium: #112240;
+            --navy-light: #233554;
+            --teal-primary: #64ffda;
+            --teal-light: #88ffdb;
+            --blue-light: #57cbff;
+            --white: #e6f1ff;
+            --gray-light: #a8b2d1;
+            --gray-dark: #495670;
+            --success-green: #20c997;
+            --warning-orange: #ffa94d;
+            --error-red: #ff6b6b;
+            --info-blue: #57cbff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-medium) 100%);
+            color: var(--white);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(10, 25, 47, 0.5);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, var(--teal-primary) 0%, var(--blue-light) 100%);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, var(--teal-light) 0%, var(--blue-light) 100%);
+        }
+
+        .logout-container {
+            max-width: 500px;
+            width: 100%;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logout-card {
+            background: rgba(17, 34, 64, 0.95);
+            border: 1px solid rgba(100, 255, 218, 0.15);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .logout-header {
+            background: linear-gradient(135deg, rgba(100, 255, 218, 0.1) 0%, rgba(87, 203, 255, 0.1) 100%);
+            padding: 2.5rem 2rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(100, 255, 218, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logout-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(135deg, var(--teal-primary) 0%, var(--blue-light) 100%);
+            opacity: 0.05;
+            border-radius: 50%;
+            transform: translate(-50px, -50px);
+        }
+
+        .logout-icon-wrapper {
+            position: relative;
+            z-index: 1;
+            margin-bottom: 1.5rem;
+        }
+
+        .logout-icon {
+            font-size: 3.5rem;
+            display: inline-block;
+            background: linear-gradient(135deg, var(--teal-primary) 0%, var(--blue-light) 100%);
+            width: 100px;
+            height: 100px;
+            line-height: 100px;
+            border-radius: 50%;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(100, 255, 218, 0.3);
+            color: var(--navy-dark);
+        }
+
+        .logout-header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--teal-primary) 0%, var(--blue-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logout-header p {
+            color: var(--gray-light);
+            font-size: 1.1rem;
+        }
+
+        .logout-body {
+            padding: 2.5rem 2rem;
+        }
+
+        .logout-title {
+            color: var(--teal-primary);
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            font-size: 1.75rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logout-title::after {
+            content: '';
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(90deg, var(--teal-primary), transparent);
+            border-radius: 1px;
+        }
+
+        .logout-subtitle {
+            color: var(--gray-light);
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+
+        .user-info-box {
+            background: rgba(35, 53, 84, 0.7);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(100, 255, 218, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+        }
+
+        .user-avatar {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--teal-primary) 0%, var(--blue-light) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--navy-dark);
+            font-weight: bold;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .user-details h4 {
+            color: var(--white);
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .user-details p {
+            color: var(--gray-light);
+            margin: 0.5rem 0 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .logout-message {
+            background: rgba(100, 255, 218, 0.05);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border-left: 4px solid var(--teal-primary);
+            color: var(--gray-light);
+            line-height: 1.7;
+        }
+
+        .logout-message strong {
+            color: var(--teal-primary);
+        }
+
+        .warning-box {
+            background: rgba(255, 169, 77, 0.1);
+            border: 1px solid rgba(255, 169, 77, 0.2);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .warning-icon {
+            color: var(--warning-orange);
+            font-size: 1.5rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .warning-text {
+            color: var(--warning-orange);
+            margin: 0;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .btn-group-logout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .btn-custom {
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1.05rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-cancel {
+            background: rgba(35, 53, 84, 0.8);
+            color: var(--white);
+            border: 2px solid var(--gray-dark);
+        }
+
+        .btn-cancel:hover {
+            background: rgba(35, 53, 84, 1);
+            border-color: var(--teal-primary);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(100, 255, 218, 0.15);
+        }
+
+        .btn-logout {
+            background: linear-gradient(135deg, var(--teal-primary) 0%, var(--blue-light) 100%);
+            color: var(--navy-dark);
+        }
+
+        .btn-logout:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(100, 255, 218, 0.4);
+        }
+
+        .btn-logout:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .system-info {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(100, 255, 218, 0.1);
+        }
+
+        .system-logo {
+            color: var(--teal-primary);
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .system-subtitle {
+            color: var(--gray-light);
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+        }
+
+        .spinner-border {
+            width: 1.2rem;
+            height: 1.2rem;
+            border-width: 0.2em;
+        }
+
+        /* Badge styling */
+        .badge-custom {
+            padding: 0.4rem 0.8rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            background: rgba(100, 255, 218, 0.1);
+            color: var(--teal-primary);
+            border: 1px solid rgba(100, 255, 218, 0.2);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 576px) {
+            body {
+                padding: 15px;
+            }
+
+            .logout-body {
+                padding: 2rem 1.5rem;
+            }
+
+            .logout-header {
+                padding: 2rem 1.5rem;
+            }
+
+            .logout-icon {
+                width: 80px;
+                height: 80px;
+                line-height: 80px;
+                font-size: 2.8rem;
+            }
+
+            .logout-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .user-info-box {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+
+            .btn-group-logout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Focus styles */
+        .btn-custom:focus {
+            outline: none;
+            box-shadow: 0 0 0 0.25rem rgba(100, 255, 218, 0.25);
+        }
+    </style>
+</head>
+<body>
+<div class="logout-container">
+    <div class="logout-card">
+        <div class="logout-header">
+            <div class="logout-icon-wrapper">
+                <i class="fas fa-sign-out-alt logout-icon"></i>
+            </div>
+            <h1>Logout Confirmation</h1>
+            <p>UEP Lost & Found System</p>
+        </div>
+
+        <div class="logout-body">
+            <h2 class="logout-title">
+                <i class="fas fa-door-open"></i>
+                Ready to Leave?
+            </h2>
+            <p class="logout-subtitle">Please confirm your logout request</p>
+
+            <!-- User Info Box -->
+            <div class="user-info-box">
+                <div class="user-avatar">
+                    <span th:text="${user != null && user.firstName != null ? user.firstName.substring(0, 1) : 'A'}">A</span>
+                </div>
+                <div class="user-details">
+                    <h4 th:text="${user != null ? user.firstName + ' ' + user.lastName : 'Angel Marange'}">Angel Marange</h4>
+                    <p>
+                        <span class="badge-custom">
+                            <i class="fas fa-id-card"></i>
+                            UEP ID: <span th:text="${user != null ? user.uepId : '232187'}">232187</span>
+                        </span>
+                        <span class="badge-custom">
+                            <i class="fas fa-user-tag"></i>
+                            <span th:text="${user != null ? user.role : 'STUDENT'}">STUDENT</span>
+                        </span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="logout-message">
+                <strong>You're about to log out from your account.</strong><br>
+                You will need to sign in again to access the system features, report items, or check notifications.
+                Any unsaved changes will be lost.
+            </div>
+
+            <div class="warning-box">
+                <i class="fas fa-exclamation-circle warning-icon"></i>
+                <p class="warning-text">
+                    <strong>Important:</strong> Make sure to save any ongoing work. Your active session will be terminated immediately upon logout.
+                </p>
+            </div>
+
+            <!-- Logout form -->
+            <form id="logoutForm" th:action="@{/logout}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+                <div class="btn-group-logout">
+                    <button type="button" class="btn-custom btn-cancel" onclick="cancelLogout()" id="cancelBtn">
+                        <i class="fas fa-arrow-left"></i> Stay Signed In
+                    </button>
+                    <button type="submit" class="btn-custom btn-logout" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i> Confirm Logout
+                    </button>
+                </div>
+            </form>
+
+            <div class="system-info">
+                <div class="system-logo">
+                    <i class="fas fa-search"></i>
+                    UEP Lost & Found System
+                </div>
+                <div class="system-subtitle">
+                    Secure Item Management • Track & Report Campus Items
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Function to cancel logout and return to dashboard
+    function cancelLogout() {
+        // Go back to dashboard
+        window.location.href = '/user/dashboard';
+    }
+
+    // Function to handle form submission with confirmation
+    document.getElementById('logoutForm').addEventListener('submit', function(e) {
+        const logoutBtn = document.getElementById('logoutBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+
+        // Change button to loading state
+        logoutBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Logging out...';
+        logoutBtn.disabled = true;
+        cancelBtn.disabled = true;
+
+        // Add a small delay to show the loading state
+        setTimeout(() => {
+            // Form will submit normally after this
+        }, 300);
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+        // Escape key to cancel
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            cancelLogout();
+        }
+        // Enter key to confirm (only if focus is not on cancel button)
+        if (e.key === 'Enter' && e.target.id !== 'cancelBtn' && !document.getElementById('logoutBtn').disabled) {
+            e.preventDefault();
+            document.getElementById('logoutForm').submit();
+        }
+    });
+
+    // Focus on cancel button for better keyboard navigation
+    setTimeout(() => {
+        document.getElementById('cancelBtn').focus();
+    }, 100);
+
+    // Add smooth entrance animation
+    document.addEventListener('DOMContentLoaded', function() {
+        const card = document.querySelector('.logout-card');
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+
+        setTimeout(() => {
+            card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }, 100);
+    });
+</script>
+</body>
+</html>

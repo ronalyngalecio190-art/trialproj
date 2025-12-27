@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="base :: layout(~{::content}, ~{::title})">
+<head>
+    <title>Admin Dashboard</title>
+</head>
+<body>
+<div th:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-tachometer-alt"></i> Admin Dashboard</h2>
+        <span class="badge bg-primary">[[${user.role}]]</span>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Pending Items</h5>
+                    <h2 th:text="${pendingItems.size()}">0</h2>
+                    <a href="/admin/items/pending" class="text-white">View All</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Found Items</h5>
+                    <h2 th:text="${foundCount}">0</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Lost Items</h5>
+                    <h2 th:text="${lostCount}">0</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Total Users</h5>
+                    <h2 th:text="${allUsers.size()}">0</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Items Section -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0"><i class="fas fa-clock"></i> Pending Items for Review</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        <a th:each="item : ${pendingItems}"
+                           th:href="@{/admin/items/pending}"
+                           class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">[[${item.itemName}]]</h6>
+                                <small>[[${item.category}]]</small>
+                            </div>
+                            <p class="mb-1">Reported by: [[${item.reportedBy.fullName}]]</p>
+                            <small>Date: [[${item.createdAt}]]</small>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-bolt"></i> Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="/admin/items/pending" class="btn btn-warning">
+                            <i class="fas fa-clipboard-check"></i> Review Pending Items
+                        </a>
+                        <a href="/admin/users" class="btn btn-primary">
+                            <i class="fas fa-user-cog"></i> Manage Users
+                        </a>
+                        <a href="/admin/statistics" class="btn btn-info">
+                            <i class="fas fa-chart-pie"></i> View Statistics
+                        </a>
+                        <a href="/admin/reports" class="btn btn-success">
+                            <i class="fas fa-file-export"></i> Generate Reports
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category Statistics -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Items by Category</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Count</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="stat : ${categoryStats}">
+                            <td>[[${stat[0]}]]</td>
+                            <td><span class="badge bg-primary">[[${stat[1]}]]</span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

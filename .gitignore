@@ -1,0 +1,29 @@
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Build directories
+target/
+build/
+out/
+bin/
+*.class
+*.jar
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Uploads directory (if it contains user uploads)
+uploads/
+
+# Maven
+.mvn/wrapper/
+
+# Environment variables
+.env
+.env.local

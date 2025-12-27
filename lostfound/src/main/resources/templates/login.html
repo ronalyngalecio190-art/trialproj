@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - UEP Lost & Found Hub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --navy-dark: #0a192f;
+            --navy-medium: #112240;
+            --navy-light: #233554;
+            --teal-primary: #64ffda;
+            --teal-light: #88ffdb;
+            --blue-light: #57cbff;
+            --white: #e6f1ff;
+            --gray-light: #a8b2d1;
+            --gray-dark: #495670;
+            --success-green: #20c997;
+            --error-red: #ff6b6b;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-medium) 100%);
+            color: var(--white);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar-custom {
+            background: rgba(10, 25, 47, 0.95) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(100, 255, 218, 0.1);
+            padding: 1rem 0;
+        }
+
+        .login-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 0;
+        }
+
+        .login-card {
+            background: rgba(17, 34, 64, 0.9);
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+            max-width: 450px;
+            width: 100%;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .login-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        .card-header-custom {
+            background: linear-gradient(135deg, rgba(100, 255, 218, 0.1) 0%, rgba(87, 203, 255, 0.1) 100%);
+            border-bottom: 1px solid rgba(100, 255, 218, 0.2);
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .brand-icon {
+            background: linear-gradient(135deg, var(--teal-primary) 0%, var(--blue-light) 100%);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.5rem;
+            color: var(--navy-dark);
+            box-shadow: 0 4px 15px rgba(100, 255, 218, 0.3);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, var(--teal-primary) 0%, var(--blue-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .form-control-custom {
+            background: rgba(35, 53, 84, 0.7);
+            border: 1px solid var(--gray-dark);
+            color: var(--white);
+            border-radius: 10px;
+            padding: 0.8rem 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control-custom:focus {
+            background: rgba(35, 53, 84, 0.9);
+            border-color: var(--teal-primary);
+            color: var(--white);
+            box-shadow: 0 0 0 0.25rem rgba(100, 255, 218, 0.25);
+        }
+
+        .form-control-custom::placeholder {
+            color: var(--gray-light);
+        }
+
+        .form-label {
+            color: var(--gray-light);
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .btn-gradient {
+            background: linear-gradient(135deg, var(--teal-primary) 0%, var(--blue-light) 100%);
+            border: none;
+            color: var(--navy-dark);
+            font-weight: 600;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(100, 255, 218, 0.3);
+            width: 100%;
+        }
+
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(100, 255, 218, 0.4);
+            color: var(--navy-dark);
+        }
+
+        .btn-outline-teal {
+            border: 2px solid var(--teal-primary);
+            color: var(--teal-primary);
+            background: transparent;
+            border-radius: 50px;
+            padding: 0.8rem 2rem;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn-outline-teal:hover {
+            background: var(--teal-primary);
+            color: var(--navy-dark);
+            transform: translateY(-2px);
+        }
+
+        .alert-custom {
+            background: rgba(35, 53, 84, 0.9);
+            border: 1px solid;
+            border-radius: 10px;
+            color: var(--white);
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .alert-success {
+            border-color: rgba(100, 255, 218, 0.3);
+            background: rgba(100, 255, 218, 0.1) !important;
+        }
+
+        .alert-info {
+            border-color: rgba(87, 203, 255, 0.3);
+            background: rgba(87, 203, 255, 0.1) !important;
+        }
+
+        .alert-danger {
+            border-color: rgba(255, 87, 87, 0.3);
+            background: rgba(255, 87, 87, 0.1) !important;
+        }
+
+        .footer-note {
+            background: rgba(35, 53, 84, 0.7);
+            border-top: 1px solid var(--gray-dark);
+            padding: 1rem;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--gray-light);
+        }
+
+        .back-home {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            color: var(--teal-primary);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .back-home:hover {
+            color: var(--blue-light);
+            transform: translateX(-3px);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .separator {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            margin: 1.5rem 0;
+            color: var(--gray-light);
+        }
+
+        .separator::before,
+        .separator::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid var(--gray-dark);
+        }
+
+        .separator span {
+            padding: 0 1rem;
+        }
+
+        /* Modal Styles */
+        .modal-custom {
+            background: rgba(10, 25, 47, 0.95);
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-content-custom {
+            background: var(--navy-medium);
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            border-radius: 20px;
+            color: var(--white);
+        }
+
+        .modal-header-custom {
+            border-bottom: 1px solid rgba(100, 255, 218, 0.1);
+            background: rgba(17, 34, 64, 0.9);
+        }
+
+        .modal-footer-custom {
+            border-top: 1px solid rgba(100, 255, 218, 0.1);
+            background: rgba(17, 34, 64, 0.9);
+        }
+
+        .progress-bar-custom {
+            background: linear-gradient(135deg, var(--teal-primary) 0%, var(--blue-light) 100%);
+            border-radius: 10px;
+        }
+
+        .countdown-timer {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            color: var(--teal-primary);
+        }
+
+        .password-strength {
+            height: 4px;
+            border-radius: 2px;
+            margin-top: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .strength-weak {
+            background: var(--error-red);
+            width: 33%;
+        }
+
+        .strength-medium {
+            background: orange;
+            width: 66%;
+        }
+
+        .strength-strong {
+            background: var(--success-green);
+            width: 100%;
+        }
+
+        @media (max-width: 768px) {
+            .login-container {
+                padding: 1rem;
+            }
+
+            .login-card {
+                margin: 1rem;
+            }
+
+            .back-home {
+                position: relative;
+                top: 0;
+                left: 0;
+                margin-bottom: 1rem;
+                display: inline-block;
+            }
+
+            .modal-dialog {
+                margin: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- Navigation -->
+<nav class="navbar navbar-custom">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center" href="/">
+            <div class="rounded-circle bg-gradient d-flex align-items-center justify-content-center me-2"
+                 style="width: 40px; height: 40px; background: linear-gradient(135deg, #64ffda 0%, #57cbff 100%);">
+                <i class="fas fa-search-location text-dark"></i>
+            </div>
+            <span class="fw-bold">UEP Lost & Found Hub</span>
+        </a>
+    </div>
+</nav>
+
+<!-- Back to Home Link -->
+<div class="container">
+    <a href="/" class="back-home d-flex align-items-center">
+        <i class="fas fa-arrow-left me-2"></i> Back to Home
+    </a>
+</div>
+
+<!-- Login Container -->
+<div class="login-container">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="login-card">
+                    <!-- Card Header -->
+                    <div class="card-header-custom">
+                        <div class="brand-icon pulse">
+                            <i class="fas fa-sign-in-alt"></i>
+                        </div>
+                        <h3 class="gradient-text mb-2">Welcome Back</h3>
+                        <p class="text-gray-light mb-0" style="color: var(--gray-light);">
+                            Sign in to access your dashboard
+                        </p>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="card-body p-4">
+                        <!-- Alert Messages -->
+                        <div th:if="${param.registered}" class="alert-custom alert-success">
+                            <i class="fas fa-check-circle me-2"></i> Registration successful! Please login.
+                        </div>
+                        <div th:if="${param.logout}" class="alert-custom alert-info">
+                            <i class="fas fa-info-circle me-2"></i> You have been logged out successfully.
+                        </div>
+                        <div th:if="${param.error}" class="alert-custom alert-danger">
+                            <i class="fas fa-exclamation-triangle me-2"></i> Invalid email or password.
+                        </div>
+                        <div th:if="${param.reset_success}" class="alert-custom alert-success">
+                            <i class="fas fa-check-circle me-2"></i> Password reset successful! Please login with your new password.
+                        </div>
+
+                        <!-- Login Form -->
+                        <form th:action="@{/login}" method="post">
+                            <!-- Email Field -->
+                            <div class="mb-4">
+                                <label class="form-label">Email Address</label>
+                                <div class="input-group">
+                                        <span class="input-group-text" style="background: var(--navy-light); border-color: var(--gray-dark); color: var(--teal-primary);">
+                                            <i class="fas fa-envelope"></i>
+                                        </span>
+                                    <input type="email"
+                                           class="form-control form-control-custom"
+                                           name="username"
+                                           placeholder="Enter your email address"
+                                           required>
+                                </div>
+                            </div>
+
+                            <!-- Password Field -->
+                            <div class="mb-4">
+                                <label class="form-label">Password</label>
+                                <div class="input-group">
+                                        <span class="input-group-text" style="background: var(--navy-light); border-color: var(--gray-dark); color: var(--teal-primary);">
+                                            <i class="fas fa-lock"></i>
+                                        </span>
+                                    <input type="password"
+                                           class="form-control form-control-custom"
+                                           name="password"
+                                           placeholder="Enter your password"
+                                           required>
+                                </div>
+                            </div>
+
+                            <!-- Login Button -->
+                            <div class="mb-4">
+                                <button type="submit" class="btn-gradient">
+                                    <i class="fas fa-sign-in-alt me-2"></i> Sign In
+                                </button>
+                            </div>
+
+                            <!-- Separator -->
+                            <div class="separator">
+                                <span>OR</span>
+                            </div>
+
+                            <!-- Register Button -->
+                            <div class="mb-3">
+                                <a href="/register" class="btn-outline-teal btn d-block">
+                                    <i class="fas fa-user-plus me-2"></i> Create New Account
+                                </a>
+                            </div>
+
+                            <!-- Forgot Password -->
+                            <div class="text-center mt-4">
+                                <a href="#" class="text-teal-primary" style="color: var(--teal-primary); text-decoration: none;"
+                                   data-bs-toggle="modal" data-bs-target="#forgotPasswordModal">
+                                    <i class="fas fa-key me-1"></i> Forgot your password?
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Card Footer -->
+                    <div class="footer-note">
+                        <small>
+                            <i class="fas fa-shield-alt me-1" style="color: var(--teal-primary);"></i>
+                            Secure login with end-to-end encryption
+                        </small>
+                    </div>
+                </div>
+
+                <!-- Admin Info Note -->
+                <div class="text-center mt-4" style="color: var(--gray-light);">
+                    <small>
+                        <i class="fas fa-info-circle me-1"></i>
+                        Default Admin: <span style="color: var(--teal-light);">admin@uep.edu.ph</span> /
+                        <span style="color: var(--teal-light);">admin123</span>
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Forgot Password Modal -->
+<div class="modal fade" id="forgotPasswordModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content modal-content-custom">
+            <div class="modal-header modal-header-custom">
+                <h5 class="modal-title gradient-text">
+                    <i class="fas fa-key me-2"></i>Reset Password
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <!-- Step 1: Email Verification -->
+                <div id="step1" class="password-step">
+                    <p class="mb-4" style="color: var(--gray-light);">
+                        Enter your email address and we'll send you a verification code to reset your password.
+                    </p>
+
+                    <div class="mb-4">
+                        <label class="form-label">Email Address</label>
+                        <div class="input-group">
+                                <span class="input-group-text" style="background: var(--navy-light); border-color: var(--gray-dark); color: var(--teal-primary);">
+                                    <i class="fas fa-envelope"></i>
+                                </span>
+                            <input type="email"
+                                   class="form-control form-control-custom"
+                                   id="resetEmail"
+                                   placeholder="Enter your registered email">
+                        </div>
+                        <div class="form-text" style="color: var(--gray-light);">
+                            Must be a valid UEP email address (@uep.edu.ph)
+                        </div>
+                    </div>
+
+                    <div class="alert-custom alert-info" id="emailStatus" style="display: none;">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <span id="emailStatusText"></span>
+                    </div>
+                </div>
+
+                <!-- Step 2: Verification Code -->
+                <div id="step2" class="password-step" style="display: none;">
+                    <p class="mb-4" style="color: var(--gray-light);">
+                        Enter the 6-digit verification code sent to your email.
+                    </p>
+
+                    <div class="mb-4">
+                        <label class="form-label">Verification Code</label>
+                        <div class="input-group">
+                                <span class="input-group-text" style="background: var(--navy-light); border-color: var(--gray-dark); color: var(--teal-primary);">
+                                    <i class="fas fa-shield-alt"></i>
+                                </span>
+                            <input type="text"
+                                   class="form-control form-control-custom text-center"
+                                   id="verificationCode"
+                                   placeholder="Enter 6-digit code"
+                                   maxlength="6"
+                                   pattern="\d{6}">
+                        </div>
+                        <div class="mt-2">
+                            <small style="color: var(--gray-light);">
+                                Code expires in: <span id="countdown" class="countdown-timer">05:00</span>
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="text-center mb-3">
+                        <a href="#" id="resendCode" class="text-teal-primary" style="color: var(--teal-primary); text-decoration: none;">
+                            <i class="fas fa-redo me-1"></i> Resend Code
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Step 3: New Password -->
+                <div id="step3" class="password-step" style="display: none;">
+                    <p class="mb-4" style="color: var(--gray-light);">
+                        Create a new strong password for your account.
+                    </p>
+
+                    <div class="mb-4">
+                        <label class="form-label">New Password</label>
+                        <div class="input-group">
+                                <span class="input-group-text" style="background: var(--navy-light); border-color: var(--gray-dark); color: var(--teal-primary);">
+                                    <i class="fas fa-lock"></i>
+                                </span>
+                            <input type="password"
+                                   class="form-control form-control-custom"
+                                   id="newPassword"
+                                   placeholder="Enter new password">
+                            <button class="btn btn-outline-secondary" type="button" id="toggleNewPassword" style="border-color: var(--gray-dark); color: var(--teal-primary);">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="password-strength" id="passwordStrength"></div>
+                        <div class="form-text" style="color: var(--gray-light);">
+                            <small>
+                                <i class="fas fa-info-circle me-1"></i>
+                                Password must be at least 8 characters with uppercase, lowercase, number, and special character
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Confirm New Password</label>
+                        <div class="input-group">
+                                <span class="input-group-text" style="background: var(--navy-light); border-color: var(--gray-dark); color: var(--teal-primary);">
+                                    <i class="fas fa-lock"></i>
+                                </span>
+                            <input type="password"
+                                   class="form-control form-control-custom"
+                                   id="confirmPassword"
+                                   placeholder="Confirm new password">
+                            <button class="btn btn-outline-secondary" type="button" id="toggleConfirmPassword" style="border-color: var(--gray-dark); color: var(--teal-primary);">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="form-text" id="passwordMatch" style="color: var(--error-red); display: none;">
+                            <i class="fas fa-times me-1"></i> Passwords do not match
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="progress mb-4" style="height: 6px; background-color: var(--navy-light);">
+                    <div class="progress-bar progress-bar-custom" id="resetProgress" role="progressbar" style="width: 33%;"></div>
+                </div>
+            </div>
+            <div class="modal-footer modal-footer-custom">
+                <button type="button" class="btn btn-outline-teal" data-bs-dismiss="modal">
+                    Cancel
+                </button>
+                <button type="button" class="btn-gradient" id="nextStep">
+                    Next <i class="fas fa-arrow-right ms-1"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Success Modal -->
+<div class="modal fade" id="successModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content modal-content-custom">
+            <div class="modal-header modal-header-custom border-0">
+                <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-5 text-center">
+                <div class="brand-icon mx-auto mb-4" style="background: var(--success-green);">
+                    <i class="fas fa-check"></i>
+                </div>
+                <h4 class="gradient-text mb-3">Password Reset Successful!</h4>
+                <p class="mb-4" style="color: var(--gray-light);">
+                    Your password has been successfully reset. You can now login with your new password.
+                </p>
+                <button type="button" class="btn-gradient" data-bs-dismiss="modal">
+                    <i class="fas fa-sign-in-alt me-2"></i> Proceed to Login
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Password Reset Flow
+    let currentStep = 1;
+    let resetTimer;
+    let timeLeft = 300; // 5 minutes in seconds
+    let userEmail = '';
+
+    // DOM Elements
+    const steps = document.querySelectorAll('.password-step');
+    const nextButton = document.getElementById('nextStep');
+    const progressBar = document.getElementById('resetProgress');
+    const countdownElement = document.getElementById('countdown');
+    const emailStatus = document.getElementById('emailStatus');
+    const emailStatusText = document.getElementById('emailStatusText');
+    const resetEmailInput = document.getElementById('resetEmail');
+    const verificationCodeInput = document.getElementById('verificationCode');
+    const newPasswordInput = document.getElementById('newPassword');
+    const confirmPasswordInput = document.getElementById('confirmPassword');
+    const passwordStrength = document.getElementById('passwordStrength');
+    const passwordMatch = document.getElementById('passwordMatch');
+    const resendCodeLink = document.getElementById('resendCode');
+    const toggleNewPasswordBtn = document.getElementById('toggleNewPassword');
+    const toggleConfirmPasswordBtn = document.getElementById('toggleConfirmPassword');
+
+    // Simulate email verification (in production, this would call your backend)
+    function verifyEmail(email) {
+        // Check if it's a UEP email
+        if (!email.endsWith('@uep.edu.ph')) {
+            return {
+                success: false,
+                message: 'Please use a valid UEP email address (@uep.edu.ph)'
+            };
+        }
+
+        // Simulate existing email check (in production, check against your database)
+        const existingEmails = ['admin@uep.edu.ph', 'student@uep.edu.ph', 'staff@uep.edu.ph'];
+        if (!existingEmails.includes(email)) {
+            return {
+                success: false,
+                message: 'No account found with this email address'
+            };
+        }
+
+        // Simulate sending verification email
+        const verificationCode = Math.floor(100000 + Math.random() * 900000);
+
+        // Store in localStorage for demo (in production, store in database)
+        localStorage.setItem('resetVerificationCode', verificationCode);
+        localStorage.setItem('resetEmail', email);
+        localStorage.setItem('resetCodeExpires', Date.now() + 300000); // 5 minutes from now
+
+        return {
+            success: true,
+            message: 'Verification code sent to your email',
+            code: verificationCode // Only for demo, remove in production
+        };
+    }
+
+    // Simulate code verification
+    function verifyCode(code) {
+        const storedCode = localStorage.getItem('resetVerificationCode');
+        const expires = localStorage.getItem('resetCodeExpires');
+
+        if (!storedCode || !expires || Date.now() > parseInt(expires)) {
+            return {
+                success: false,
+                message: 'Verification code has expired or is invalid'
+            };
+        }
+
+        if (code !== storedCode) {
+            return {
+                success: false,
+                message: 'Invalid verification code'
+            };
+        }
+
+        return {
+            success: true,
+            message: 'Code verified successfully'
+        };
+    }
+
+    // Simulate password reset
+    function resetPassword(email, newPassword) {
+        // In production, this would call your backend API
+        console.log('Password reset for:', email);
+        console.log('New password:', newPassword);
+
+        // Clear stored verification data
+        localStorage.removeItem('resetVerificationCode');
+        localStorage.removeItem('resetEmail');
+        localStorage.removeItem('resetCodeExpires');
+
+        return {
+            success: true,
+            message: 'Password reset successful'
+        };
+    }
+
+    // Update progress bar
+    function updateProgress() {
+        const width = (currentStep / 3) * 100;
+        progressBar.style.width = `${width}%`;
+    }
+
+    // Show step
+    function showStep(stepNumber) {
+        steps.forEach(step => step.style.display = 'none');
+        document.getElementById(`step${stepNumber}`).style.display = 'block';
+        currentStep = stepNumber;
+        updateProgress();
+
+        // Update button text
+        if (stepNumber === 3) {
+            nextButton.innerHTML = 'Reset Password <i class="fas fa-check ms-1"></i>';
+        } else {
+            nextButton.innerHTML = 'Next <i class="fas fa-arrow-right ms-1"></i>';
+        }
+
+        // Focus on first input
+        const firstInput = document.querySelector(`#step${stepNumber} input`);
+        if (firstInput) {
+            setTimeout(() => firstInput.focus(), 300);
+        }
+    }
+
+    // Start countdown timer
+    function startCountdown() {
+        clearInterval(resetTimer);
+        timeLeft = 300;
+
+        resetTimer = setInterval(() => {
+            timeLeft--;
+
+            if (timeLeft <= 0) {
+                clearInterval(resetTimer);
+                countdownElement.textContent = '00:00';
+                emailStatus.style.display = 'block';
+                emailStatus.className = 'alert-custom alert-danger';
+                emailStatusText.textContent = 'Verification code has expired. Please request a new one.';
+                verificationCodeInput.disabled = true;
+                return;
+            }
+
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            countdownElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }, 1000);
+    }
+
+    // Check password strength
+    function checkPasswordStrength(password) {
+        const strongRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+        const mediumRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[A-Za-z\d]{8,}$/;
+
+        if (strongRegex.test(password)) {
+            return 'strong';
+        } else if (mediumRegex.test(password)) {
+            return 'medium';
+        } else if (password.length >= 6) {
+            return 'weak';
+        } else {
+            return '';
+        }
+    }
+
+    // Update password strength indicator
+    function updatePasswordStrength() {
+        const password = newPasswordInput.value;
+        const strength = checkPasswordStrength(password);
+
+        passwordStrength.className = 'password-strength';
+
+        if (strength === 'strong') {
+            passwordStrength.classList.add('strength-strong');
+        } else if (strength === 'medium') {
+            passwordStrength.classList.add('strength-medium');
+        } else if (strength === 'weak') {
+            passwordStrength.classList.add('strength-weak');
+        }
+    }
+
+    // Check password match
+    function checkPasswordMatch() {
+        const password = newPasswordInput.value;
+        const confirm = confirmPasswordInput.value;
+
+        if (password && confirm && password !== confirm) {
+            passwordMatch.style.display = 'block';
+            return false;
+        } else {
+            passwordMatch.style.display = 'none';
+            return true;
+        }
+    }
+
+    // Event Listeners
+    nextButton.addEventListener('click', async () => {
+        if (currentStep === 1) {
+            // Step 1: Verify email
+            const email = resetEmailInput.value.trim();
+
+            if (!email) {
+                emailStatus.style.display = 'block';
+                emailStatus.className = 'alert-custom alert-danger';
+                emailStatusText.textContent = 'Please enter your email address';
+                return;
+            }
+
+            emailStatus.style.display = 'block';
+            emailStatus.className = 'alert-custom alert-info';
+            emailStatusText.textContent = 'Sending verification code...';
+            nextButton.disabled = true;
+
+            // Simulate API call delay
+            setTimeout(() => {
+                const result = verifyEmail(email);
+
+                if (result.success) {
+                    userEmail = email;
+                    emailStatus.className = 'alert-custom alert-success';
+                    emailStatusText.textContent = result.message;
+
+                    // For demo purposes, show the code (remove in production)
+                    console.log('Demo - Verification Code:', result.code);
+
+                    // Show success message with code for demo
+                    emailStatusText.textContent += ` (Demo Code: ${result.code})`;
+
+                    showStep(2);
+                    startCountdown();
+                } else {
+                    emailStatus.className = 'alert-custom alert-danger';
+                    emailStatusText.textContent = result.message;
+                }
+
+                nextButton.disabled = false;
+            }, 1500);
+
+        } else if (currentStep === 2) {
+            // Step 2: Verify code
+            const code = verificationCodeInput.value.trim();
+
+            if (!code || code.length !== 6) {
+                emailStatus.style.display = 'block';
+                emailStatus.className = 'alert-custom alert-danger';
+                emailStatusText.textContent = 'Please enter a valid 6-digit code';
+                return;
+            }
+
+            emailStatus.style.display = 'block';
+            emailStatus.className = 'alert-custom alert-info';
+            emailStatusText.textContent = 'Verifying code...';
+            nextButton.disabled = true;
+
+            // Simulate API call delay
+            setTimeout(() => {
+                const result = verifyCode(code);
+
+                if (result.success) {
+                    emailStatus.className = 'alert-custom alert-success';
+                    emailStatusText.textContent = result.message;
+                    showStep(3);
+                } else {
+                    emailStatus.className = 'alert-custom alert-danger';
+                    emailStatusText.textContent = result.message;
+                }
+
+                nextButton.disabled = false;
+            }, 1000);
+
+        } else if (currentStep === 3) {
+            // Step 3: Reset password
+            const newPassword = newPasswordInput.value;
+            const confirmPassword = confirmPasswordInput.value;
+
+            if (!newPassword || !confirmPassword) {
+                emailStatus.style.display = 'block';
+                emailStatus.className = 'alert-custom alert-danger';
+                emailStatusText.textContent = 'Please fill in both password fields';
+                return;
+            }
+
+            if (!checkPasswordMatch()) {
+                emailStatus.style.display = 'block';
+                emailStatus.className = 'alert-custom alert-danger';
+                emailStatusText.textContent = 'Passwords do not match';
+                return;
+            }
+
+            const strength = checkPasswordStrength(newPassword);
+            if (strength === 'weak' || !strength) {
+                emailStatus.style.display = 'block';
+                emailStatus.className = 'alert-custom alert-danger';
+                emailStatusText.textContent = 'Password is too weak. Please use a stronger password.';
+                return;
+            }
+
+            emailStatus.style.display = 'block';
+            emailStatus.className = 'alert-custom alert-info';
+            emailStatusText.textContent = 'Resetting password...';
+            nextButton.disabled = true;
+
+            // Simulate API call delay
+            setTimeout(() => {
+                const result = resetPassword(userEmail, newPassword);
+
+                if (result.success) {
+                    clearInterval(resetTimer);
+                    const forgotPasswordModal = bootstrap.Modal.getInstance(document.getElementById('forgotPasswordModal'));
+                    forgotPasswordModal.hide();
+
+                    // Show success modal
+                    setTimeout(() => {
+                        const successModal = new bootstrap.Modal(document.getElementById('successModal'));
+                        successModal.show();
+                    }, 500);
+                } else {
+                    emailStatus.className = 'alert-custom alert-danger';
+                    emailStatusText.textContent = result.message;
+                    nextButton.disabled = false;
+                }
+            }, 2000);
+        }
+    });
+
+    // Resend verification code
+    resendCodeLink.addEventListener('click', (e) => {
+        e.preventDefault();
+
+        if (!userEmail) return;
+
+        emailStatus.style.display = 'block';
+        emailStatus.className = 'alert-custom alert-info';
+        emailStatusText.textContent = 'Resending verification code...';
+
+        setTimeout(() => {
+            const result = verifyEmail(userEmail);
+
+            if (result.success) {
+                emailStatus.className = 'alert-custom alert-success';
+                emailStatusText.textContent = `New verification code sent! (Demo: ${result.code})`;
+                startCountdown();
+                verificationCodeInput.value = '';
+                verificationCodeInput.focus();
+            } else {
+                emailStatus.className = 'alert-custom alert-danger';
+                emailStatusText.textContent = result.message;
+            }
+        }, 1000);
+    });
+
+    // Password visibility toggle
+    toggleNewPasswordBtn.addEventListener('click', () => {
+        const type = newPasswordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+        newPasswordInput.setAttribute('type', type);
+        toggleNewPasswordBtn.querySelector('i').classList.toggle('fa-eye');
+        toggleNewPasswordBtn.querySelector('i').classList.toggle('fa-eye-slash');
+    });
+
+    toggleConfirmPasswordBtn.addEventListener('click', () => {
+        const type = confirmPasswordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+        confirmPasswordInput.setAttribute('type', type);
+        toggleConfirmPasswordBtn.querySelector('i').classList.toggle('fa-eye');
+        toggleConfirmPasswordBtn.querySelector('i').classList.toggle('fa-eye-slash');
+    });
+
+    // Real-time password validation
+    newPasswordInput.addEventListener('input', () => {
+        updatePasswordStrength();
+        checkPasswordMatch();
+    });
+
+    confirmPasswordInput.addEventListener('input', checkPasswordMatch);
+
+    // Reset modal on close
+    document.getElementById('forgotPasswordModal').addEventListener('hidden.bs.modal', () => {
+        currentStep = 1;
+        showStep(1);
+        updateProgress();
+
+        // Clear inputs
+        resetEmailInput.value = '';
+        verificationCodeInput.value = '';
+        newPasswordInput.value = '';
+        confirmPasswordInput.value = '';
+        passwordStrength.className = 'password-strength';
+        passwordMatch.style.display = 'none';
+        emailStatus.style.display = 'none';
+
+        // Clear timer
+        clearInterval(resetTimer);
+        countdownElement.textContent = '05:00';
+
+        // Reset button
+        nextButton.disabled = false;
+    });
+
+    // Login page password toggle
+    const passwordInput = document.querySelector('input[name="password"]');
+    const lockIcon = document.querySelector('.fa-lock').parentElement;
+
+    lockIcon.addEventListener('click', function() {
+        const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordInput.setAttribute('type', type);
+        this.querySelector('i').classList.toggle('fa-lock');
+        this.querySelector('i').classList.toggle('fa-unlock');
+    });
+
+    // Add smooth transitions
+    document.addEventListener('DOMContentLoaded', function() {
+        const card = document.querySelector('.login-card');
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+
+        setTimeout(() => {
+            card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }, 100);
+    });
+</script>
+</body>
+</html>
